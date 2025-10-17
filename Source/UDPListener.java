@@ -18,10 +18,21 @@ public abstract class UDPListener implements  Listener {
             this.out=new PrintWriter(userSocket.getOutputStream(),true);
             this.in = new BufferedReader(new InputStreamReader(userSocket.getInputStream()));
         }catch(IOException e){
-             System.out.println("receiver unknown");
+             System.out.println("receiver unknown or connection not accepted \n");
         }
 
     }
-    public void disconnect(String login,InetAddress userIPaddress) {
+
+    public String sendLogin(String login) throws IOException{
+        this.out.println(login);
+        return this.in.readLine();
+    }
+    public void disconnect() throws IOException{
+        // closing the writing canal
+          this.in.close();
+        // closing the reading canal
+          this.out.close();
+        // closing the socket
+          this.userSocket.close();
     }
 }
