@@ -1,10 +1,17 @@
 package Source;
-
+import java.net.*;
 public class User {
-    
-    private String pseudo;
+    // variables
+    private String login;
+    private InetAddress userIPaddress;
+    private enum Connectionstate { CONNECTED, DISCONNECTED};
+    private Connectionstate userstate;
 
-    private User(String pseudo){
-        this.pseudo=pseudo ;
+    // Constructeur
+    private User(String login,InetAddress userIPaddress){
+        this.login=login ;
+        this.userIPaddress=userIPaddress;
+        this.userstate=Connectionstate.DISCONNECTED;
     }
+
 }
