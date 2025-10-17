@@ -28,11 +28,7 @@ public class Control {
     public void update_login(String lastLogin, String newLogin, InetAddress userIPaddress){
         
     }
-      // connection
-    public int connect(String login,InetAddress userIPaddress) {
-    }
-    public int disconnect(String login,InetAddress userIPaddress) {
-    }
+
 
 
 }
