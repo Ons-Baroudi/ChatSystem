@@ -20,30 +20,27 @@ public class App  {
         return socket1;
     }
     public static void main(String[] args) throws IOException {
-        // attributed an IPAddress and port to a socket
-        socket = socket_handler(InetAddress.getByName("127.0.0.1"),4445);
+        ContactList contactl = new ContactList();
+   User user1 = new User("ons", InetAddress.getByName("127.0.0.0"));
+   User user2 = new User("on", InetAddress.getByName("127.0.0.15"));
+   User user3 = new User("onsBaroudiKenzaZridiOnsYosr", InetAddress.getByName("127.0.0.12"));
+   User user4 =  new User("nosnos", InetAddress.getByName("127.0.0.19"));
+   User user5 = new User("nosnos",InetAddress.getByName("127.0.0.16"));
 
-        DatagramSocket datagramSocket = new DatagramSocket(socket.getPort());
-        boolean running = true;
-        byte[] buf = new byte[MAX_SIZE_BUFFER];
-        // recevoir tout le temps les messages des autres
-       /* while (running) {
-            DatagramPacket inPacket  = new DatagramPacket(buf, buf.length);
-            datagramSocket.receive(inPacket);
-            String received = new String(inPacket.getData(), 0, inPacket.getLength());
-            System.out.println("Received: " + received);
-
-            if (received.equals("end")) {
-                running = false;
-                continue;
-            }
-
-            InetAddress senderAddress = inPacket.getAddress();
-            int senderPort = inPacket.getPort();*/
-        // envoyer à tout le monde : senderadress avec getadresses pour tous les user connectes de la table
-            DatagramPacket outPacket = new DatagramPacket(buf, buf.length, , senderPort);
-            socket.send(outPacket);
-        }
-        datagramsocket.close();*/
+   Control control= new Control();
+   System.out.println("------------------User 1-------------------------");
+   control.is_valid(user1.getLogin());
+   System.out.println("------------------User 2-------------------------");
+   control.is_valid(user2.getLogin());
+   System.out.println("------------------User 3-------------------------");
+   control.is_valid(user3.getLogin());
+   System.out.println("------------------User 4-------------------------");
+   control.is_valid(user4.getLogin());
+   contactl.addnewUser(user4);
+   System.out.println("------------------User 5-------------------------");
+   control.is_valid(user5.getLogin());
     }
+
+
 }
+

@@ -10,7 +10,7 @@ public class User {
     private Connectionstate userstate;
 
     // Constructeur
-    private User(String login,InetAddress userIPaddress){
+    User(String login, InetAddress userIPaddress){
         this.login=login ;
         this.userIPaddress=userIPaddress;
         this.userstate=Connectionstate.DISCONNECTED;
