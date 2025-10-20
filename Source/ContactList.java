@@ -10,7 +10,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class ContactList {
     // we use ConcurrentHashMap instead of HashMap because it's thread-safe
     //Rappel: develop en singleton pattern le Map
-    private final Map<String, InetAddress> connectedUsersMap = new ConcurrentHashMap<>();
+    private static final Map<String, InetAddress> connectedUsersMap = new ConcurrentHashMap<>();
 
     public void addnewUser(User user1) {
         String login1 = user1.getLogin();
@@ -33,7 +33,7 @@ public class ContactList {
 
     }
 
-    public Boolean exists(String loginU) {
+    public static Boolean exists(String loginU) {
         if (connectedUsersMap.isEmpty()) {
             System.out.println("The list is empty! No user is connected \n ");
             return false;
