@@ -6,6 +6,7 @@ import java.util.Map;
 
 public class Control {
     //variables
+    private ContactList contactList= new ContactList();
     private static final int MIN_SIZE_LOGIN= 3 ; 
     private static final int MAX_SIZE_LOGIN= 16 ;
     //start listening before sending login
@@ -47,14 +48,28 @@ public class Control {
     }
 
       //editing login
-    public void create_login(String login, InetAddress userIPadress ) {
-        
+    public boolean create_login(String login, InetAddress userIPadress ) {
+        if (is_valid(login)){
+            ContactList.addnewUser(new User(login,userIPadress));
+            return true;
+        }
+        return false ;
     }
-    public void update_login(String lastLogin, String newLogin, InetAddress userIPaddress){
-        
+    public boolean update_login(String lastLogin, String newLogin, InetAddress userIPaddress){
+        if(is_valid(newLogin)){
+            boolean success= contactList.rename(lastLogin,newLogin);
+            if (success){
+                System.out.println("Login updated with success!");
+            }else {
+                System.out.println("Failure! Couldn't update the login");
+            }
+        }
+        return false;
     }
+    //se deconnecter
+    public void disconnect(String login) throws UnknownHostException {
+        contactList.disconnect(login);
 
-
-
+    }
 
 }

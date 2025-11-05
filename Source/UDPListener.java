@@ -1,38 +1,22 @@
 package Source;
 
-import java.io.BufferedReader;
+import javax.xml.crypto.Data;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.PrintWriter;
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
 import java.net.InetAddress;
-import java.net.Socket;
 
-public abstract class UDPListener implements  Listener {
-    private Socket userSocket;
-    private BufferedReader in ;
-    private PrintWriter out ;
-    public void connect( InetAddress userIPaddress, int port) throws IOException {
-        try {
-            this.userSocket= new Socket(userIPaddress,port);
-            // ouverture canal d'écriture et de lecture (même canal en même temps cad bidirectionnel)
-            this.out=new PrintWriter(userSocket.getOutputStream(),true);
-            this.in = new BufferedReader(new InputStreamReader(userSocket.getInputStream()));
-        }catch(IOException e){
-             System.out.println("receiver unknown or connection not accepted \n");
+public class UDPListener {
+    protected static final int port= 4446;
+    public void sendMessage(String payload)throws IOException {
+        InetAddress group = InetAddress.getByName("127.0.0.1");
+        byte[] data= payload.getBytes();
+
+        DatagramPacket packet= new DatagramPacket(data, data.length, group,port);
+        try (DatagramSocket socket = new DatagramSocket()) {
+            socket.send(packet);
         }
 
-    }
 
-    public String sendLogin(String login) throws IOException{
-        this.out.println(login);
-        return this.in.readLine();
-    }
-    public void disconnect() throws IOException{
-        // closing the writing canal
-          this.in.close();
-        // closing the reading canal
-          this.out.close();
-        // closing the socket
-          this.userSocket.close();
     }
 }

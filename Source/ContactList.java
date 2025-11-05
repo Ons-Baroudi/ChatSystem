@@ -12,14 +12,14 @@ public class ContactList {
     //Rappel: develop en singleton pattern le Map
     private static final Map<String, InetAddress> connectedUsersMap = new ConcurrentHashMap<>();
 
-    public void addnewUser(User user1) {
+    public static void addnewUser(User user1) {
         String login1 = user1.getLogin();
         InetAddress addressIP1 = user1.getUserIPaddress();
         connectedUsersMap.put(login1, addressIP1);
     }
 
-    public void deleteUser(User user1) {
-        String login1 = user1.getLogin();
+    public static void deleteUser(String login1) {
+       // String login1 = user1.getLogin();
         connectedUsersMap.remove(login1);
 
     }
@@ -45,5 +45,21 @@ public class ContactList {
             return false ;
         }
     }
+    //cette methode a pour but de dire si l'operation de rename s'est bien passé ou pas
+    public static boolean rename(String oldLogin, String newLogin){
+      if (connectedUsersMap.containsKey(oldLogin) && !connectedUsersMap.containsKey(newLogin)) {
+          InetAddress ip=connectedUsersMap.remove(oldLogin);
+          connectedUsersMap.put(newLogin,ip);
+          return true;
+      }else {
+          return false;
+      }
+    }
+    //se deconnecter
+    public void disconnect(String login) throws UnknownHostException {
+        connectedUsersMap.remove(login);
+        System.out.println("User "+login+" disconnected, login is now free.");
+    }
+
 
 }
