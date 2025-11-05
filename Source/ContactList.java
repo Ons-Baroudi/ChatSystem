@@ -11,7 +11,6 @@ public class ContactList {
     // we use ConcurrentHashMap instead of HashMap because it's thread-safe
     //Rappel: develop en singleton pattern le Map
     private static final Map<String, InetAddress> connectedUsersMap = new ConcurrentHashMap<>();
-
     public static void addnewUser(User user1) {
         String login1 = user1.getLogin();
         InetAddress addressIP1 = user1.getUserIPaddress();

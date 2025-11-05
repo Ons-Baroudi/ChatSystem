@@ -11,6 +11,7 @@ public class Control {
     private static final int MAX_SIZE_LOGIN= 16 ;
     //start listening before sending login
 
+
     // Fonctions
        //constraints login validity
     private boolean is_size_valid(String login){
@@ -25,6 +26,7 @@ public class Control {
             return true;
         }
     }
+
     private boolean is_unique_in_List(String login) {
 
             if (ContactList.exists(login)) {
