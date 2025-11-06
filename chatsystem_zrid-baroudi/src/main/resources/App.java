@@ -1,4 +1,4 @@
-package Source;
+package main.resources;
 
 import java.io.IOException;
 import java.net.DatagramPacket;

@@ -5,43 +5,33 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c9a0345b-673f-4a2f-89b0-de803859f773" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/App.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/BroadcastSender.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/ContactList.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/Control.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/Listener.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/META-INF/maven/archetype.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/TCPListener.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/UDPListenerThread.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/User.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/archetype-resources/pom.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/archetype-resources/src/main/java/App.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/archetype-resources/src/test/java/AppTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../.idea/.gitignore" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../.idea/misc.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../.idea/modules.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../.idea/vcs.xml" beforeDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/UDPListener.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../README.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../Source/App.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../Source/BroadcastSender.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../Source/ContactList.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../Source/Control.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../Source/Listener.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../Source/NotificationUserName.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../Source/TCPListener.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../Source/UDPListener.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../Source/UDPListenerThread.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../Source/User.java" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/../chatsystem-2526-b2-zrid-baroudi.iml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/App.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/App.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/BroadcastSender.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/BroadcastSender.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/ContactList.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/ContactList.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/Control.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/Control.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/Listener.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/Listener.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/TCPListener.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/TCPListener.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/UDPListenerThread.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/UDPListenerThread.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/User.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/User.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/ControlTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/ControlTest.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../metadata.yml" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Class" />
+      </list>
+    </option>
   </component>
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/.." />
@@ -60,7 +50,8 @@
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "main"
+    "git-widget-placeholder": "main",
+    "settings.editor.selected.configurable": "reference.settings.project.maven.importing"
   }
 }]]></component>
   <component name="TaskManager">

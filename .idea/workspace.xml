@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="67c250d9-77ae-47e6-99cd-19b99e01ebd2" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/modules.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/App.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/BroadcastSender.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/ContactList.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/Control.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/Listener.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/NotificationUserName.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/TCPListener.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/UDPListener.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/UDPListenerThread.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Source/User.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/chatsystem-2526-b2-zrid-baroudi.iml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/metadata.yml" beforeDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 1
+}</component>
+  <component name="ProjectId" id="3567a73PbtC0YH6wPog15hNtB9v" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "git-widget-placeholder": "main",
+    "last_opened_file_path": "/home/zrid/Bureau/chatsystem-2526-b2-zrid-baroudi"
+  }
+}]]></component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="67c250d9-77ae-47e6-99cd-19b99e01ebd2" name="Changes" comment="" />
+      <created>1762418727526</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1762418727526</updated>
+    </task>
+    <servers />
+  </component>
+</project>

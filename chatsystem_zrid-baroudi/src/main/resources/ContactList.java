@@ -1,4 +1,4 @@
-package Source;
+package main.resources;
 
 import java.util.HashMap;
 import java.net.*;

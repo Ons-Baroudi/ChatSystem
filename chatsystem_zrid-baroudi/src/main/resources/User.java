@@ -1,5 +1,4 @@
-package Source;
-import com.sun.tools.jconsole.JConsoleContext;
+package main.resources;
 
 import java.net.*;
 public class User {
@@ -34,5 +33,8 @@ public class User {
 
     public void disconnect() {
         userstate = Connectionstate.DISCONNECTED;
+    }
+
+    public static class UDPListener {
     }
 }

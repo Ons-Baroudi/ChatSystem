@@ -1,4 +1,4 @@
-package Source;
+package main.resources;
 import java.awt.*;
 import java.net.*;
 import java.util.List;
@@ -16,17 +16,20 @@ public class Control {
     //constraints login validity
     private boolean is_size_valid(String login){
         if (login.length()>MAX_SIZE_LOGIN){
-            System.out.println("This login is too long, choose a login shorter than" + MAX_SIZE_LOGIN + "\n");
-            return false ;
+            System.out.println("Login: " + login + " is too long, choose a login shorter than" + MAX_SIZE_LOGIN + "\n");
+            return false;
         } else if ( login.length()< MIN_SIZE_LOGIN) {
-            System.out.println("This login is too short, choose a login longer than " +MIN_SIZE_LOGIN + "\n");
-            return false ;
+            System.out.println("Login: " + login + " is too short, choose a login longer than " +MIN_SIZE_LOGIN + "\n");
+            return false;
         } else {
-            System.out.println("Valid login size \n");
+            System.out.println("Valid size for Login:" + login +"\n");
             return true;
         }
     }
-
+    // cette méthode est un helper qui nous permet de faire les tests unitaires pour is_size_valid
+    public boolean validateName(String s) {
+        return is_size_valid(s);
+    }
     private boolean is_unique_in_List(String login) {
 
         if (ContactList.exists(login)) {
