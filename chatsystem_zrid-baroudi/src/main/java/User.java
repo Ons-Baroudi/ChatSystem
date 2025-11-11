@@ -1,4 +1,4 @@
-package main.resources;
+package  main;
 
 import java.net.*;
 public class User {
@@ -35,6 +35,4 @@ public class User {
         userstate = Connectionstate.DISCONNECTED;
     }
 
-    public static class UDPListener {
-    }
 }

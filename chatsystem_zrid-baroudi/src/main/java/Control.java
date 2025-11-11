@@ -1,4 +1,4 @@
-package main.resources;
+package  main;
 import java.awt.*;
 import java.net.*;
 import java.util.List;
@@ -26,6 +26,11 @@ public class Control {
             return true;
         }
     }
+
+    public ContactList getContactList() {
+        return contactList;
+    }
+
     // cette méthode est un helper qui nous permet de faire les tests unitaires pour is_size_valid
     public boolean validateName(String s) {
         return is_size_valid(s);
@@ -68,6 +73,7 @@ public class Control {
             }else {
                 System.out.println("Failure! Couldn't update the login");
             }
+            return  success;
         }
         return false;
     }

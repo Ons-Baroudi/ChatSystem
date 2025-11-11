@@ -1,4 +1,4 @@
-package main.resources;
+package  main;
 
 import javax.xml.crypto.Data;
 import java.io.IOException;
@@ -14,7 +14,7 @@ public class BroadcastSender {
         byte[] data = payload.getBytes();
 
         //adresse de BC de tous les utilisateurs
-        InetAddress server= InetAddress.getByName("127.0.0.0");
+        InetAddress server= InetAddress.getByName("255.255.255.255");
 
         //creation du socket udp
         DatagramSocket socket=new DatagramSocket();
@@ -36,13 +36,13 @@ public class BroadcastSender {
 
     //notre protocol pour le moment sera: 1)connexion 2)Renommage 3) deconnexion
     public void sendJoin(String login, InetAddress userIPaddress) throws IOException {
-        sendMessage("JOIN; "+login+";"+userIPaddress);
+        sendMessage("JOIN;"+login+";"+userIPaddress);
     }
     public void sendRename(String oldLogin, String newLogin) throws IOException {
-        sendMessage("Rename; "+oldLogin+";"+newLogin);
+        sendMessage("RENAME;"+oldLogin+";"+newLogin);
     }
     public void sendLeave(String login) throws IOException {
-        sendMessage("Leave;  "+login);
+        sendMessage("LEAVE;"+login);
     }
 
 

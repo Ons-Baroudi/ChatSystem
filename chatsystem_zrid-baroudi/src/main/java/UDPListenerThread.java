@@ -1,4 +1,4 @@
-package main.resources;
+package  main;
 
 import java.io.IOException;
 import java.net.DatagramPacket;
@@ -49,7 +49,7 @@ public class UDPListenerThread implements Runnable
                 //et on l'ajoute dans la liste local
                 ContactList.addnewUser(new User(login, senderAdr));
                 break;
-            case "Rename":
+            case "RENAME":
                 ContactList.rename(parts[1], parts[2]); //oldlogin et newlogin
                 break;
             case "LEAVE":
