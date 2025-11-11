@@ -1,4 +1,4 @@
-
+package chatsytem;
 
 import java.io.IOException;
 import java.net.DatagramPacket;
@@ -7,7 +7,7 @@ import java.net.InetAddress;
 
 public class UDPListenerThread implements Runnable
 {
-    private final int port= 4446;
+    private final int port= 4450;
     private final int taille = 1024;
     private final boolean received=true;
     //on démarre le thread

@@ -1,8 +1,6 @@
+package chatsytem;
 
-import java.awt.*;
 import java.net.*;
-import java.util.List;
-import java.util.Map;
 
 public class Control {
     //variables

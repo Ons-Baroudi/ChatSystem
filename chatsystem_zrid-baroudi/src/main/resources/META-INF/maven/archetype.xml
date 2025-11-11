@@ -1,7 +1,7 @@
 <archetype>
   <id>chatsystem_zrid-baroudi</id>
   <sources>
-    <source>src/main/java/App.java</source>
+    <source>src/main/java/chatsytem.App.java</source>
   </sources>
   <testSources>
     <source>src/test/java/AppTest.java</source>

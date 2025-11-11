@@ -1,8 +1,6 @@
+package chatsytem;
 
-
-import java.util.HashMap;
 import java.net.*;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -16,7 +14,7 @@ public class ContactList {
    //aussi, il faut que plsu aucune méthode ne doit être static sauf getInstance
 
     //maintenant, l'idée est d'ajouter une méthode getinsatnce() qui va être notre porte d'entrée unique vers la seule instance
-    //la première fois qu'on appelle ContactList.getInstance() , on crée une liste de conatc et tout le monde recupère la même list
+    //la première fois qu'on appelle chatsytem.ContactList.getInstance() , on crée une liste de conatc et tout le monde recupère la même list
     //on pls threads à gérer, dans udp, app et il y'aura d'autre, donc pour que eviter que deux threads appellent getinstance au même temps et créent un conflit, on a utilisé synchronized
     //threadsafe
     public static synchronized ContactList getInstance(){
@@ -75,7 +73,7 @@ public class ContactList {
     //se deconnecter
     public void disconnect(String login) throws UnknownHostException {
         connectedUsersMap.remove(login);
-        System.out.println("User "+login+" disconnected, login is now free.");
+        System.out.println("chatsytem.User "+login+" disconnected, login is now free.");
     }
 
 
