@@ -1,4 +1,4 @@
-package  main;
+
 
 import java.io.IOException;
 import java.net.DatagramPacket;
@@ -47,13 +47,13 @@ public class UDPListenerThread implements Runnable
             case "JOIN":
                 String login= parts[1];
                 //et on l'ajoute dans la liste local
-                ContactList.addnewUser(new User(login, senderAdr));
+                ContactList.getInstance().addnewUser(new User(login, senderAdr));
                 break;
             case "RENAME":
-                ContactList.rename(parts[1], parts[2]); //oldlogin et newlogin
+                ContactList.getInstance().rename(parts[1], parts[2]); //oldlogin et newlogin
                 break;
             case "LEAVE":
-                ContactList.deleteUser(parts[1]);//on delete son login
+                ContactList.getInstance().deleteUser(parts[1]);//on delete son login
                 break;
 
         }

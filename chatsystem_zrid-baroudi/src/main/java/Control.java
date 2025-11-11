@@ -1,4 +1,4 @@
-package  main;
+
 import java.awt.*;
 import java.net.*;
 import java.util.List;
@@ -6,7 +6,7 @@ import java.util.Map;
 
 public class Control {
     //variables
-    private ContactList contactList= new ContactList();
+
     private static final int MIN_SIZE_LOGIN= 3 ;
     private static final int MAX_SIZE_LOGIN= 16 ;
     //start listening before sending login
@@ -28,7 +28,7 @@ public class Control {
     }
 
     public ContactList getContactList() {
-        return contactList;
+        return ContactList.getInstance();
     }
 
     // cette méthode est un helper qui nous permet de faire les tests unitaires pour is_size_valid
@@ -37,12 +37,12 @@ public class Control {
     }
     private boolean is_unique_in_List(String login) {
 
-        if (ContactList.exists(login)) {
+        if (ContactList.getInstance().exists(login)) {
             System.out.println("Please choose another login, the login: "+login+ "is already taken!");
-            return !ContactList.exists(login);
+            return !ContactList.getInstance().exists(login);
         } else {
             System.out.println("Welcome "+login+ "! Login is available :)");
-            return !ContactList.exists(login);
+            return !ContactList.getInstance().exists(login);
         }
 
     }
@@ -60,14 +60,14 @@ public class Control {
     //editing login
     public boolean create_login(String login, InetAddress userIPadress ) {
         if (is_valid(login)){
-            ContactList.addnewUser(new User(login,userIPadress));
+            ContactList.getInstance().addnewUser(new User(login,userIPadress));
             return true;
         }
         return false ;
     }
     public boolean update_login(String lastLogin, String newLogin, InetAddress userIPaddress){
         if(is_valid(newLogin)){
-            boolean success= contactList.rename(lastLogin,newLogin);
+            boolean success= ContactList.getInstance().rename(lastLogin,newLogin);
             if (success){
                 System.out.println("Login updated with success!");
             }else {
@@ -79,7 +79,7 @@ public class Control {
     }
     //se deconnecter
     public void disconnect(String login) throws UnknownHostException {
-        contactList.disconnect(login);
+        ContactList.getInstance().disconnect(login);
 
     }
 
