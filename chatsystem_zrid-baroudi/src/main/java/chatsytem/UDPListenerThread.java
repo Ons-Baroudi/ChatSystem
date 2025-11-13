@@ -55,6 +55,14 @@ public class UDPListenerThread implements Runnable
             case "LEAVE":
                 ContactList.getInstance().deleteUser(parts[1]);//on delete son login
                 break;
+            case "WHOIS":
+                String login1= parts[1];
+                //et on l'ajoute dans la liste local
+                ContactList.getInstance().addnewUser(new User(login1, senderAdr));
+                break;
+            case "WHOIAM":
+                ContactList.getInstance().deleteUser(parts[1]);//on delete son login
+                break;
 
         }
     }
