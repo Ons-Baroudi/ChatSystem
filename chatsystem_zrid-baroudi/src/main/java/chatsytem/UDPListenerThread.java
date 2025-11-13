@@ -47,7 +47,7 @@ public class UDPListenerThread implements Runnable
 //on decoupe le msg recu
         String[] parts= msg.split(";");
         //o fait on a fait des message du genre JOIN ; Ons et le plit va nous permettre de ditinguer le login de l'étape du protocole
-        String protocolType= parts[0]; //soit le type de procyocl JOIN, LEAVE ou  REname
+        String protocolType= parts[0].trim().toUpperCase(); //soit le type de procyocl JOIN, LEAVE ou  REname
         switch (protocolType){
             case "JOIN":
                 String newLogin= parts[1].trim();
@@ -66,7 +66,7 @@ public class UDPListenerThread implements Runnable
                 }
                 break;
             case "RENAME":
-                ContactList.getInstance().rename(parts[1], parts[2]); //oldlogin et newlogin
+                ContactList.getInstance().rename(parts[1].trim(), parts[2].trim()); //oldlogin et newlogin
                 break;
             case "LEAVE":
                 ContactList.getInstance().deleteUser(parts[1]);//on delete son login
