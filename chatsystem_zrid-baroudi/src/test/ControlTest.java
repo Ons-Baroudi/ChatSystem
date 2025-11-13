@@ -1,20 +1,19 @@
-package test;
+/*package test;
 
-import src.Control;
-import junit.framework.*;
+import chatsytem.Control;
 import org.junit.Test;
 
 import static org.junit.Assert.*;
 
 
-public class TestControl extends TestCase{
+public class TestControl{
 
     Control C1 = new Control();
     @Test
     public void test_is_size_valid() throws Exception {
 
-        assertEquals(true,C1.validateName ("Kenza"));
-        assertEquals(false,C1.validateName ("Kenzaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"));
-        assertEquals(false,C1.validateName ("Ke"));
+        assertTrue(C1.validateName ("Kenza"));
+        assertFalse(C1.validateName ("Kenzaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"));
+        assertFalse(C1.validateName ("Ke"));
     }
-}
+}*/

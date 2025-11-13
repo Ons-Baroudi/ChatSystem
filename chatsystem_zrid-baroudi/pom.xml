@@ -7,6 +7,15 @@
   <name>Archetype - chatsystem_zrid-baroudi</name>
   <url>http://maven.apache.org</url>
 
+  <dependencies>
+    <!-- JUnit 4 dependency -->
+    <dependency>
+      <groupId>junit</groupId>
+      <artifactId>junit</artifactId>
+      <version>4.13.2</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
   <build>
     <plugins>
       <!-- on dit à Maven de compiler en Java 8 -->
