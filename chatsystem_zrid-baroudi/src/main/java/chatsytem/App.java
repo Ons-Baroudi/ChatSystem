@@ -6,7 +6,7 @@ import java.util.Scanner;
 public class App {
 
   public static void main(String[] args) throws Exception {
-
+/*test push*/
       /*chatsytem.ContactList c1 = chatsytem.ContactList.getInstance();
       chatsytem.ContactList c2= chatsytem.ContactList.getInstance();
       System.out.println("meme instance?"+ (c1==c2));
