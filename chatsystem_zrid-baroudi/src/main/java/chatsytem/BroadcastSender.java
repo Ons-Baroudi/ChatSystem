@@ -54,14 +54,7 @@ public class BroadcastSender {
         sendMessage("LEAVE;"+login);
     }
 
-     public void sendWHOIS(String login, InetAddress userIPaddress) throws IOException {
-         sendMessage("WHOIS ; "+login+";"+userIPaddress);
 
-     }
-
-    public void sendWhoIAM(String login, InetAddress userIPaddress) throws IOException {
-        sendMessage("WHOIAM ;"+login+";"+userIPaddress);
-    }
 
 
 

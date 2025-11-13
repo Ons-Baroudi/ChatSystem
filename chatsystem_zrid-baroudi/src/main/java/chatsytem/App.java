@@ -12,19 +12,21 @@ public class App {
       System.out.println("meme instance?"+ (c1==c2));
       c1.addnewUser(new chatsytem.User("ons",InetAddress.getLocalHost()));
         c2.showUsersLogins();*/
+    //interface console
+    Scanner sca=new Scanner(System.in);
+    System.out.println("Enter your chosen LOgin please: ");
+    String login= sca.nextLine();
     //1) on démarre l'coute udp
-    UDPListenerThread listener=new UDPListenerThread();
+    UDPListenerThread listener=new UDPListenerThread(login);
     Thread listenerThread = new Thread(listener);
+    listenerThread.setDaemon(true); //comme ça le thread se termine quand le maintermine
     listenerThread.start();
     System.out.println("UDP listenr started on port 4450");
 
     //on prepare le BC poour envoyer notre protcole JOIN, RENAME, LEAVE
     BroadcastSender sender= new BroadcastSender();
 
-    //interface console
-    Scanner sca=new Scanner(System.in);
-    System.out.println("Enter your chosen LOgin please: ");
-    String login= sca.nextLine();
+
 
     //on envoie un join pour annoncer la presence
     sender.sendJoin(login,InetAddress.getLocalHost());
@@ -55,6 +57,8 @@ public class App {
         ContactList.getInstance().showUsersLogins();
       } else if (line.equals("l")) {
         sender.sendLeave(login);
+        ContactList.getInstance().deleteUser(login);
+        running=false;
       } else if (line.equals("q")) {
         running = false;
       } else {
