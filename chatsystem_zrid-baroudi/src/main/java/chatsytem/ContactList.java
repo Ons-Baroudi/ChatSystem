@@ -30,17 +30,17 @@ public class ContactList {
     public void addnewUser(User user1) {
         String login1 = user1.getLogin();
         InetAddress addressIP1 = user1.getUserIPaddress();
-        connectedUsersMap.put(login1, addressIP1);
+        this.connectedUsersMap.put(login1, addressIP1);
     }
 
     public  void deleteUser(String login1) {
         // String login1 = user1.getLogin();
-        connectedUsersMap.remove(login1);
+        this.connectedUsersMap.remove(login1);
 
     }
 
     public void showUsersLogins() {
-        Set<String> Logins = connectedUsersMap.keySet();
+        Set<String> Logins = this.connectedUsersMap.keySet();
         System.out.println("|------------|** List of all the logins of the connected users **|------------| \n ");
         for (String login : Logins) {
             System.out.println("Login:\n " + login);
@@ -49,10 +49,10 @@ public class ContactList {
     }
 
     public  Boolean exists(String loginU) {
-        if (connectedUsersMap.isEmpty()) {
+        if (this.connectedUsersMap.isEmpty()) {
             System.out.println("The list is empty! No user is connected \n ");
             return false;
-        } else if (!connectedUsersMap.isEmpty() && connectedUsersMap.containsKey(loginU)) {
+        } else if (!this.connectedUsersMap.isEmpty() && this.connectedUsersMap.containsKey(loginU)) {
             System.out.println("The user " + loginU + " is already connected !\n ");
             return true;
         } else {
@@ -62,9 +62,9 @@ public class ContactList {
     }
     //cette methode a pour but de dire si l'operation de rename s'est bien passé ou pas
     public  boolean rename(String oldLogin, String newLogin){
-        if (connectedUsersMap.containsKey(oldLogin) && !connectedUsersMap.containsKey(newLogin)) {
-            InetAddress ip=connectedUsersMap.remove(oldLogin);
-            connectedUsersMap.put(newLogin,ip);
+        if (this.connectedUsersMap.containsKey(oldLogin) && !this.connectedUsersMap.containsKey(newLogin)) {
+            InetAddress ip=this.connectedUsersMap.remove(oldLogin);
+            this.connectedUsersMap.put(newLogin,ip);
             return true;
         }else {
             return false;
@@ -72,7 +72,7 @@ public class ContactList {
     }
     //se deconnecter
     public void disconnect(String login) throws UnknownHostException {
-        connectedUsersMap.remove(login);
+        this.connectedUsersMap.remove(login);
         System.out.println("chatsytem.User "+login+" disconnected, login is now free.");
     }
 

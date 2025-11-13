@@ -33,6 +33,16 @@ public class BroadcastSender {
 
     }
 
+    /*public void sendEcho(String payloadSender) throws UnknownHostException, SocketException {
+        byte[] data =payloadSender.getBytes();
+        DatagramSocket socket=new DatagramSocket();
+        socket.setBroadcast(true);
+        InetAddress usersConnected= InetAddress.getByName("255.255.255.255");
+        DatagramPacket dataSent= new DatagramPacket(data,data.length,usersConnected,UDPListener.port);
+        socket .s
+    }*/
+
+
     //notre protocol pour le moment sera: 1)connexion 2)Renommage 3) deconnexion
     public void sendJoin(String login, InetAddress userIPaddress) throws IOException {
         sendMessage("JOIN;"+login+";"+userIPaddress);
@@ -43,6 +53,8 @@ public class BroadcastSender {
     public void sendLeave(String login) throws IOException {
         sendMessage("LEAVE;"+login);
     }
+
+
 
 
 
