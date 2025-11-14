@@ -1,26 +1,29 @@
 package chatsytem;
 
 import java.io.IOException;
-import java.net.DatagramPacket;
-import java.net.DatagramSocket;
-import java.net.InetAddress;
-import java.net.UnknownHostException;
+import java.net.*;
 
 public class UDPListenerThread implements Runnable
 {
     private final int port= 4450;
     private final int taille = 1024;
     private final boolean received=true;
+    private DatagramSocket socket;
      private final String loginLocal; //c'est le login local de la machine, je l'ai ajouté au constructeur
-     public UDPListenerThread(String loginLocal) {
+     public UDPListenerThread(String loginLocal) throws SocketException {
+
          this.loginLocal=loginLocal;
+         // permet à plusieurs terminaux de la même machine d'écouter sur le même port
+         socket = new DatagramSocket(null);
+         socket.setReuseAddress(true);
+         socket.bind(new InetSocketAddress(UDPListener.port));
      }
     //on démarre le thread
     @Override
     public void run() {
-        //icic on ouvre un socket udp sur le port 4446
-        try(DatagramSocket socket= new DatagramSocket(port)){
-            //on commence par créer un bufefr qui va contenir la data à recevoir
+        //ici on n'ouvre plus le socket puisque c'est pris en compte dans le constructeur(
+        try{
+            //on commence par créer un buffer qui va contenir la data à recevoir
             byte[] buffer= new byte[taille];
 
             while(received){
@@ -59,7 +62,8 @@ public class UDPListenerThread implements Runnable
                     try{
                     BroadcastSender sender =new BroadcastSender();
                     System.out.println("[DEBUG] I receive join from "+ newLogin+ ", sending back JOIN for "+loginLocal);
-                    sender.sendJoin(newLogin,InetAddress.getLocalHost());}
+                    // quand on reçoit une réponse de la nouvelle personne connectée on lui envoie notre identité
+                    sender.sendWhoIAM(loginLocal,InetAddress.getLocalHost());}
                     catch (IOException e){
                         e.printStackTrace();
                     }
@@ -70,6 +74,16 @@ public class UDPListenerThread implements Runnable
                 break;
             case "LEAVE":
                 ContactList.getInstance().deleteUser(parts[1]);//on delete son login
+                break;
+                // commande reçue quand un ancien utilisateur nous envoie son identité
+            case "WHOIAM":
+                String existingLogin = parts[1].trim();
+                // senderAdr est l'addresse reçue dans le paquet transmis
+                InetAddress existingIP = senderAdr;
+                if (!existingLogin.equals(loginLocal)) {
+                    ContactList.getInstance().addnewUser(new User(existingLogin, existingIP));
+                    System.out.println("[DEBUG] Existing user discovered: " + existingLogin);
+                }
                 break;
             default:
                 System.out.println("Unknown message type "+ protocolType+"in "+msg );
