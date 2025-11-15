@@ -14,8 +14,21 @@ public class App {
         c2.showUsersLogins();*/
     //interface console
     Scanner sca=new Scanner(System.in);
-    System.out.println("Enter your chosen LOgin please: ");
-    String login= sca.nextLine();
+    Control ctrl=new Control();
+    //on prepare le BC poour envoyer notre protcole JOIN, RENAME, LEAVE
+    BroadcastSender sender= new BroadcastSender();
+    String login;
+    while(true) {
+      System.out.println("Enter your chosen Login please: ");
+      login=sca.nextLine().trim();
+      boolean done= ctrl.create_login(login,InetAddress.getLocalHost()); //done=true, donc le login est créé avec succés sinon echcec
+      if (done) {
+        break;
+      }
+      System.out.println("Please try another login \n");
+    }
+
+
     //1) on démarre l'coute udp
     UDPListenerThread listener=new UDPListenerThread(login);
     Thread listenerThread = new Thread(listener);
@@ -23,14 +36,11 @@ public class App {
     listenerThread.start();
     System.out.println("UDP listenr started on port 4450");
 
-    //on prepare le BC poour envoyer notre protcole JOIN, RENAME, LEAVE
-    BroadcastSender sender= new BroadcastSender();
-
 
 
     //on envoie un join pour annoncer la presence
     sender.sendJoin(login,InetAddress.getLocalHost());
-    ContactList.getInstance().addnewUser(new User(login, InetAddress.getLocalHost()));
+   // ContactList.getInstance().addnewUser(new User(login, InetAddress.getLocalHost()));
     System.out.println("welcome "+ login+" your are now connected in our community! Congrats and have fun");
     System.out.println("\ncommandes to use in this session to simplify your life: ");
     System.out.println("r <newLogin> -> rename your login" );
@@ -44,23 +54,30 @@ public class App {
     while (running) {
       System.out.print("> ");
       String line = sca.nextLine();
-
-      // On nettoie les espaces et on garde en minuscule
-      line = line.trim().toLowerCase();
+      line = line.trim();
 
       if (line.startsWith("r ")) {
         String newLogin = line.substring(2).trim();
-        sender.sendRename(login, newLogin);
-        login = newLogin;
+        boolean updated= ctrl.update_login(login,newLogin,InetAddress.getLocalHost());
+          if(updated){
+            //si succés (update = true) on rename
+            sender.sendRename(login, newLogin);
+            login = newLogin;
+            System.out.println("Login renamed locally to : "+ login+ "\n");}
+          else {
+            System.out.println("Failed, invalid login or maybe already taken.\n");
+          }
+
       } else if (line.equals("s")) {
         // afficher la liste locale
         ContactList.getInstance().showUsersLogins();
       } else if (line.equals("l")) {
+        ctrl.disconnect(login);
         sender.sendLeave(login);
-        ContactList.getInstance().deleteUser(login);
+        //ContactList.getInstance().deleteUser(login);
         running=false;
       } else if (line.equals("q")) {
-        running = false;
+        running = false;//sans BC
       } else {
         System.out.println("Unknown command");
       }

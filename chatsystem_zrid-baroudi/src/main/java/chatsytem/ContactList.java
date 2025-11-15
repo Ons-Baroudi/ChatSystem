@@ -67,9 +67,11 @@ public class ContactList {
             connectedUsersMap.put(newLogin,ip);
             return true;
         }else {
+            System.out.println("This login is already used.Please choose another one");
             return false;
         }
     }
+
     //se deconnecter
     public void disconnect(String login) throws UnknownHostException {
         connectedUsersMap.remove(login);

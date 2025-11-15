@@ -36,10 +36,10 @@ public class Control {
     private boolean is_unique_in_List(String login) {
 
         if (ContactList.getInstance().exists(login)) {
-            System.out.println("Please choose another login, the login: "+login+ "is already taken!");
+            System.out.println("Please choose another login, the login: "+login+ "is already taken!\n");
             return !ContactList.getInstance().exists(login);
         } else {
-            System.out.println("Welcome "+login+ "! Login is available :)");
+            System.out.println("Welcome "+login+ "! Login is available :)\n");
             return !ContactList.getInstance().exists(login);
         }
 
@@ -67,9 +67,9 @@ public class Control {
         if(is_valid(newLogin)){
             boolean success= ContactList.getInstance().rename(lastLogin,newLogin);
             if (success){
-                System.out.println("Login updated with success!");
+                System.out.println("Login updated with success!\n");
             }else {
-                System.out.println("Failure! Couldn't update the login");
+                System.out.println("Failure! Couldn't update the login\n");
             }
             return  success;
         }

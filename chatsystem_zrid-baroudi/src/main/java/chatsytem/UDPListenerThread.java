@@ -9,6 +9,7 @@ public class UDPListenerThread implements Runnable
     private final int taille = 1024;
     private final boolean received=true;
     private DatagramSocket socket;
+
      private final String loginLocal; //c'est le login local de la machine, je l'ai ajouté au constructeur
      public UDPListenerThread(String loginLocal) throws SocketException {
 
