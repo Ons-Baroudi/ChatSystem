@@ -46,7 +46,7 @@ public class App {
     System.out.println("r <newLogin> -> rename your login" );
     System.out.println("s            -> show connected users" );
     System.out.println("l            -> leave the chat (everyone will be notified)" );
-    System.out.println("q            -> quit without BC" );
+
     System.out.println("> " );
     //icic, on decalre les commandes qu'on va utiliser lors de la sessions
 
@@ -76,8 +76,7 @@ public class App {
         sender.sendLeave(login);
         //ContactList.getInstance().deleteUser(login);
         running=false;
-      } else if (line.equals("q")) {
-        running = false;//sans BC
+
       } else {
         System.out.println("Unknown command");
       }

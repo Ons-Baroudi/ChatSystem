@@ -65,7 +65,7 @@ public class UDPListenerThread implements Runnable
                 if (isNew && !newLogin.equals(loginLocal)){
                     try{
                     BroadcastSender sender =new BroadcastSender();
-                    System.out.println("[DEBUG] I receive join from "+ newLogin+ ", sending back JOIN for "+loginLocal);
+                    System.out.println(" I receive join from "+ newLogin+ ", sending back JOIN for "+loginLocal);
                     // quand on reçoit une réponse de la nouvelle personne connectée on lui envoie notre identité
                     sender.sendWhoIAM(loginLocal,InetAddress.getLocalHost());}
                     catch (IOException e){
@@ -86,7 +86,7 @@ public class UDPListenerThread implements Runnable
                 InetAddress existingIP = senderAdr;
                 if (!existingLogin.equals(loginLocal)) {
                     ContactList.getInstance().addnewUser(new User(existingLogin, existingIP));
-                    System.out.println("[DEBUG] Existing user discovered: " + existingLogin);
+                    System.out.println("Existing user discovered: " + existingLogin);
                 }
                 break;
             default:
