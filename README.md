@@ -11,7 +11,7 @@ It demonstrates how multiple clients on the same network can automatically:
 This release is **minimal, functional, clean**, and follows the expected software quality standards for the final deliverable.
 
 
-### ✅ Contact Discovery Library
+###  Contact Discovery Library
 
 This release includes reusable components enabling:
 
