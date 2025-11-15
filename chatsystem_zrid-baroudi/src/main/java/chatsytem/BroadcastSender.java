@@ -54,7 +54,7 @@ public class BroadcastSender {
         sendMessage("LEAVE;"+login);
     }
     public void sendWhoIAM(String login, InetAddress userIPaddress) throws IOException {
-        sendMessage("WHOIAM ;"+login+";"+userIPaddress);
+        sendMessage("WHOIAM;"+login+";"+userIPaddress);
     }
 
 

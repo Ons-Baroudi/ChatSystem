@@ -54,10 +54,13 @@ public class UDPListenerThread implements Runnable
         switch (protocolType){
             case "JOIN":
                 String newLogin= parts[1].trim();
-                //et on l'ajoute dans la liste local
-                ContactList.getInstance().addnewUser(new User(newLogin, senderAdr));
+                // on teste isNew avant l'ajout à la liste
                 boolean isNew=!ContactList.getInstance().exists(newLogin);
-                //si le login n'existe pas avant dans la liste des users connectés on lui envoie un join pour se presenter
+                //et on l'ajoute dans la liste local
+                if (isNew) {
+                    ContactList.getInstance().addnewUser(new User(newLogin, senderAdr));
+                }
+                //si le login n'existe pas avant dans la liste des users connectés et est différent du login local on lui envoie un join pour se presenter
                 if (isNew && !newLogin.equals(loginLocal)){
                     try{
                     BroadcastSender sender =new BroadcastSender();
