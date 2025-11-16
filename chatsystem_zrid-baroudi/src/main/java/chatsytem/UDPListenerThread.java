@@ -9,32 +9,30 @@ public class UDPListenerThread implements Runnable
     private final int taille = 1024;
     private final boolean received=true;
     private DatagramSocket socket;
+// local login of the machine receiving the commands
+     private final String loginLocal;
 
-     private final String loginLocal; //c'est le login local de la machine, je l'ai ajouté au constructeur
      public UDPListenerThread(String loginLocal) throws SocketException {
-
          this.loginLocal=loginLocal;
-         // permet à plusieurs terminaux de la même machine d'écouter sur le même port
          socket = new DatagramSocket(null);
+         // optional but helpful for testing :two terminals can listen on the same port
          socket.setReuseAddress(true);
          socket.bind(new InetSocketAddress(UDPListener.port));
      }
-    //on démarre le thread
+
+    //starting thread
     @Override
     public void run() {
-        //ici on n'ouvre plus le socket puisque c'est pris en compte dans le constructeur(
         try{
-            //on commence par créer un buffer qui va contenir la data à recevoir
+            //buffer that will contain received data
             byte[] buffer= new byte[taille];
 
             while(received){
-                //on prépare un packet udp vuide
+                //empty udp packet prepared
                 DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
-
-                //on attend la reception  puis on le convertit sous forme lisible
+                // data reception and conversion
                 socket.receive(packet);
                 String msgReceived= new String(packet.getData(),0, packet.getLength());
-                //on traite le message
                 handleMessage(msgReceived, packet.getAddress());
             }
 
@@ -46,27 +44,25 @@ public class UDPListenerThread implements Runnable
 
     }
 
-    //traitement de message recu
+    //received message treatment
     private  void handleMessage(String msg, InetAddress senderAdr) throws IOException {
-//on decoupe le msg recu
+//parsing received message using ";" separator
         String[] parts= msg.split(";");
-        //o fait on a fait des message du genre JOIN ; Ons et le plit va nous permettre de ditinguer le login de l'étape du protocole
-        String protocolType= parts[0].trim().toUpperCase(); //soit le type de procyocl JOIN, LEAVE ou  REname
+        //retrieving protocol type and treating the different cases
+        String protocolType= parts[0].trim().toUpperCase();
         switch (protocolType){
             case "JOIN":
                 String newLogin= parts[1].trim();
-                // on teste isNew avant l'ajout à la liste
                 boolean isNew=!ContactList.getInstance().exists(newLogin);
-                //et on l'ajoute dans la liste local
+                //adding new users to the ContactList
                 if (isNew) {
                     ContactList.getInstance().addnewUser(new User(newLogin, senderAdr));
                 }
-                //si le login n'existe pas avant dans la liste des users connectés et est différent du login local on lui envoie un join pour se presenter
+                // sending a broadcast of our username to the new user
                 if (isNew && !newLogin.equals(loginLocal)){
                     try{
                     BroadcastSender sender =new BroadcastSender();
-                    System.out.println(" I receive join from "+ newLogin+ ", sending back JOIN for "+loginLocal);
-                    // quand on reçoit une réponse de la nouvelle personne connectée on lui envoie notre identité
+                    //System.out.println(" I receive join from "+ newLogin+ ", sending back JOIN for "+loginLocal);
                     sender.sendWhoIAM(loginLocal,InetAddress.getLocalHost());}
                     catch (IOException e){
                         e.printStackTrace();
@@ -74,15 +70,14 @@ public class UDPListenerThread implements Runnable
                 }
                 break;
             case "RENAME":
-                ContactList.getInstance().rename(parts[1].trim(), parts[2].trim()); //oldlogin et newlogin
+                ContactList.getInstance().rename(parts[1].trim(), parts[2].trim());
                 break;
             case "LEAVE":
-                ContactList.getInstance().deleteUser(parts[1]);//on delete son login
+                ContactList.getInstance().deleteUser(parts[1]);
                 break;
-                // commande reçue quand un ancien utilisateur nous envoie son identité
+                // used by an old user to send his login to a new user
             case "WHOIAM":
                 String existingLogin = parts[1].trim();
-                // senderAdr est l'addresse reçue dans le paquet transmis
                 InetAddress existingIP = senderAdr;
                 if (!existingLogin.equals(loginLocal)) {
                     ContactList.getInstance().addnewUser(new User(existingLogin, existingIP));

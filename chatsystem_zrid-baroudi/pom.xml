@@ -18,7 +18,7 @@
   </dependencies>
   <build>
     <plugins>
-      <!-- on dit à Maven de compiler en Java 8 -->
+      <!-- we tell Maven to compile in Java 8 -->
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>

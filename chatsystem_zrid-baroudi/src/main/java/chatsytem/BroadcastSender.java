@@ -9,50 +9,40 @@ public class BroadcastSender {
 
     void sendMessage(String payload) throws IOException {
 
-        //on commence par convertir le message en bytes
+        //convertir message to bytes
         byte[] data = payload.getBytes();
 
-        //adresse de BC de tous les utilisateurs
+        //Broadcasting address
         InetAddress server= InetAddress.getByName("255.255.255.255");
 
-        //creation du socket udp
+        //UDP socket creation
         DatagramSocket socket=new DatagramSocket();
         socket.setBroadcast(true);
-        //on crée le packet mnt
+
+        //datagramPacket creation
         DatagramPacket dataSent= new DatagramPacket(data,data.length,server,UDPListener.port);
 
-
-        //on envoie le message
+        // sending message through socket
         socket.send(dataSent);
         System.out.println("BC sent: "+ payload);
 
-        //on ferme le sokcet
+        //closing socket
         socket.close();
-
-
 
     }
 
-    /*public void sendEcho(String payloadSender) throws UnknownHostException, SocketException {
-        byte[] data =payloadSender.getBytes();
-        DatagramSocket socket=new DatagramSocket();
-        socket.setBroadcast(true);
-        InetAddress usersConnected= InetAddress.getByName("255.255.255.255");
-        DatagramPacket dataSent= new DatagramPacket(data,data.length,usersConnected,UDPListener.port);
-        socket .s
-    }*/
-
-
-    //notre protocol pour le moment sera: 1)connexion 2)Renommage 3) deconnexion
     public void sendJoin(String login, InetAddress userIPaddress) throws IOException {
         sendMessage("JOIN;"+login+";"+userIPaddress);
     }
+
     public void sendRename(String oldLogin, String newLogin) throws IOException {
         sendMessage("RENAME;"+oldLogin+";"+newLogin);
     }
+
     public void sendLeave(String login) throws IOException {
         sendMessage("LEAVE;"+login);
     }
+
     public void sendWhoIAM(String login, InetAddress userIPaddress) throws IOException {
         sendMessage("WHOIAM;"+login+";"+userIPaddress);
     }

@@ -15,7 +15,7 @@ public abstract class TCPListener implements  Listener {
     public void connect( InetAddress userIPaddress, int port) throws IOException {
         try {
             this.userSocket= new Socket(userIPaddress,port);
-            // ouverture canal d'écriture et de lecture (même canal en même temps cad bidirectionnel)
+            // opening bidirectional channel (one for writing one for reading)
             this.out=new PrintWriter(userSocket.getOutputStream(),true);
             this.in = new BufferedReader(new InputStreamReader(userSocket.getInputStream()));
         }catch(IOException e){

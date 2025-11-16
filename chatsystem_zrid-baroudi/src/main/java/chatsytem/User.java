@@ -2,13 +2,12 @@ package chatsytem;
 
 import java.net.*;
 public class User {
-    // variables
+
     private String login;
     private InetAddress userIPaddress;
     private enum Connectionstate { CONNECTED, DISCONNECTED};
     private Connectionstate userstate;
 
-    // Constructeur
     User(String login, InetAddress userIPaddress){
         this.login=login ;
         this.userIPaddress=userIPaddress;
@@ -19,11 +18,14 @@ public class User {
     public String getLogin() {
         return login;
     }
+
     public InetAddress getUserIPaddress() {
         return userIPaddress;
     }
 
-    public boolean isConnected() {
+     //FUNCTIONS TO USE FOR THE TCP part
+
+    /*public boolean isConnected() {
         return userstate == Connectionstate.CONNECTED;
     }
 
@@ -33,6 +35,6 @@ public class User {
 
     public void disconnect() {
         userstate = Connectionstate.DISCONNECTED;
-    }
+    }*/
 
 }
