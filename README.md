@@ -45,7 +45,7 @@ It allows testing:
 
 This interface is intentionally minimal to focus on discovery logic.
 
-###Available Commands in the CLI
+### Available Commands in the CLI
 
 When the application starts, users can interact with the chat discovery system using the following commands:
 
