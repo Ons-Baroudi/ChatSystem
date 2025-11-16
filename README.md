@@ -68,7 +68,7 @@ This project uses Maven.
 In order to compile the project type: 
 `mvn compile`
 
-## Run the project
+### Run the project
 In order to run the demonstration CLI Application type:
 `mvn exec:java`
 
