@@ -39,6 +39,9 @@ build/
 # Ignorer tout le dossier .idea
 .idea/
 
+# R history fichier
+../.Rhistory
+
 # (Facultatif) — si tu veux être explicite :
 .idea/encodings.xml
 .idea/misc.xml
