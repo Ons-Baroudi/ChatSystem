@@ -55,7 +55,7 @@ When the application starts, users can interact with the chat discovery system u
 
 - `l` —> leave the chat (all other users will be notified)
 
--**Note on the `LEAVE` command**
+**Note on the `LEAVE` command**
 
 When typing: `l` in the console the client broadcasts a `LEAVE` message and removes itself from the local `ContactList`.
 
