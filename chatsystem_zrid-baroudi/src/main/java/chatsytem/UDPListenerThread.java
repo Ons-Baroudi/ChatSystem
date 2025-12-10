@@ -49,26 +49,67 @@ public class UDPListenerThread implements Runnable
 //parsing received message using ";" separator
         String[] parts= msg.split(";");
         //retrieving protocol type and treating the different cases
-        String protocolType= parts[0].trim().toUpperCase();
+        String protocolType= parts[0].replace("\n", "")
+                .replace("\r", "")
+                .trim()
+                .toUpperCase();
+
         switch (protocolType){
-            case "JOIN":
-                String newLogin= parts[1].trim();
-                boolean isNew=!ContactList.getInstance().exists(newLogin);
-                //adding new users to the ContactList
-                if (isNew) {
-                    ContactList.getInstance().addnewUser(new User(newLogin, senderAdr));
+            // ----------------------------------------------------
+            // 1) JOIN
+            // ----------------------------------------------------
+            case "JOIN": {
+                if (parts.length < 3) {
+                    System.out.println("[DEBUG] Malformed JOIN: " + msg);
+                    break;
                 }
-                // sending a broadcast of our username to the new user
-                if (isNew && !newLogin.equals(loginLocal)){
-                    try{
-                    BroadcastSender sender =new BroadcastSender();
-                    //System.out.println(" I receive join from "+ newLogin+ ", sending back JOIN for "+loginLocal);
-                    sender.sendWhoIAM(loginLocal,InetAddress.getLocalHost());}
-                    catch (IOException e){
+
+                String newLogin = parts[1].trim();
+                InetAddress newIP = senderAdr;                  // IP de celui qui a envoyé le JOIN
+                InetAddress myIP = NetworkUtils.getRealLocalIP();  // IP locale
+
+                // Est-ce que c'est mon propre broadcast qui revient ?
+                boolean isEchoFromMe =
+                        newLogin.equals(loginLocal) &&
+                                newIP.getHostAddress().equals(myIP.getHostAddress());
+
+                if (isEchoFromMe) {
+                    // Au pire, on s'assure que je suis dans la liste locale
+                    if (!ContactList.getInstance().exists(newLogin)) {
+                        ContactList.getInstance().addnewUser(new User(newLogin, newIP));
+                    }
+                    break;
+                }
+
+                boolean alreadyExists = ContactList.getInstance().exists(newLogin);
+
+                if (alreadyExists) {
+                    // Sur MA machine, ce login est déjà utilisé.
+                    // -> conflit pour celui qui vient d'envoyer JOIN (newLogin, newIP)
+                    try {
+                        BroadcastSender sender = new BroadcastSender();
+                        sender.sendLoginConflict(newLogin, newIP);
+                       // System.out.println("[DEBUG] LOGINCONFLICT sent for login " +
+                             //   newLogin + " and IP " + newIP.getHostAddress());
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                    }
+                } else {
+                    // Nouveau pseudo jamais vu : je l'ajoute
+                    ContactList.getInstance().addnewUser(new User(newLogin, newIP));
+
+                    // et je me présente
+                    try {
+                        BroadcastSender sender = new BroadcastSender();
+                        sender.sendWhoIAM(loginLocal, myIP);
+                    } catch (IOException e) {
                         e.printStackTrace();
                     }
                 }
                 break;
+            }
+
+
             case "RENAME":
                 ContactList.getInstance().rename(parts[1].trim(), parts[2].trim());
                 break;
@@ -84,9 +125,38 @@ public class UDPListenerThread implements Runnable
                     System.out.println("Existing user discovered: " + existingLogin);
                 }
                 break;
-            default:
-                System.out.println("Unknown message type "+ protocolType+"in "+msg );
+            // ----------------------------------------------------
+            // 3) LOGINCONFLICT : le login/ IP en conflit doivent quitter
+            // ----------------------------------------------------
+            case "LOGINCONFLICT": {
+                if (parts.length < 3) {
+                   // System.out.println("Malformed LOGINCONFLICT: " + msg);
+                    break;
+                }
 
-        }
+                String conflictedLogin = parts[1].trim();
+                String conflictedIP = parts[2].trim();
+
+                String myIP = NetworkUtils.getRealLocalIP().getHostAddress();
+
+                // *** C'est MOI qui suis en conflit ? ***
+                if (loginLocal.equals(conflictedLogin) &&
+                       (myIP.equals(conflictedIP))) {
+
+                    // Forcer le "leave" : on kill tout le process
+                    System.out.println(
+                            "\n[WARNING] Your login '" + loginLocal + "' is already used by another user on the network.\n" +
+                                    "The application will now exit. Please restart with a different login.\n"
+                    );
+                    System.exit(1);
+                }
+                // sinon : le conflit concerne quelqu’un d’autre -> on ignore
+                break;
+            }
+
+
+
+
+        }}
     }
-}
+

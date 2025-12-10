@@ -30,6 +30,13 @@ public class BroadcastSender {
         socket.close();
 
     }
+    //modification de la logique de l'unicité de pseudonyme
+    //Le singleton a garantit l’unicité dans LA JVM locale, pas entre deux machines.
+    //Chaque machine a sa propre ContactList (singleton par process, pas par réseau).
+    public void sendLoginConflict(String login, InetAddress conflictedIP) throws IOException {
+        sendMessage("LOGINCONFLICT;" + login + ";" + conflictedIP.getHostAddress());
+    }
+
 
     public void sendJoin(String login, InetAddress userIPaddress) throws IOException {
         sendMessage("JOIN;"+login+";"+userIPaddress);

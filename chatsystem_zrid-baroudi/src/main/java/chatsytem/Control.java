@@ -33,10 +33,10 @@ public class Control {
 
         if (ContactList.getInstance().exists(login)) {
             System.out.println("Please choose another login, the login: "+ login + " is already taken!\n");
-            return !ContactList.getInstance().exists(login);
+            return false;
         } else {
             System.out.println("Welcome "+ login + " ! Login is available :)\n");
-            return !ContactList.getInstance().exists(login);
+            return true;
         }
 
     }

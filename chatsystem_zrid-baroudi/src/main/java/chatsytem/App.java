@@ -15,7 +15,7 @@ public class App {
     while(true) {
       System.out.println("Enter your chosen Login please: ");
       login=sca.nextLine().trim();
-      boolean done= ctrl.create_login(login,InetAddress.getLocalHost());
+      boolean done= ctrl.create_login(login,NetworkUtils.getRealLocalIP());
       if (done) {
         break;
       }
@@ -32,7 +32,7 @@ public class App {
     System.out.println("UDP listener started on port 4450");
 
     //join sent to announce user's existence
-    sender.sendJoin(login,InetAddress.getLocalHost());
+    sender.sendJoin(login,NetworkUtils.getRealLocalIP());
     //Declaration of usable commands
     //System.out.println("welcome "+ login+" your are now connected in our community! Congrats and have fun");
     System.out.println("\ncommandes to use in this session to simplify your life: ");
@@ -49,7 +49,7 @@ public class App {
 
       if (line.startsWith("r ")) {
         String newLogin = line.substring(2).trim();
-        boolean updated= ctrl.update_login(login,newLogin,InetAddress.getLocalHost());
+        boolean updated= ctrl.update_login(login,newLogin,NetworkUtils.getRealLocalIP());
           if(updated){
             sender.sendRename(login, newLogin);
             login = newLogin;
