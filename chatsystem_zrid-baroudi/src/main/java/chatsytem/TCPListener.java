@@ -8,7 +8,7 @@ import java.net.InetAddress;
 import java.net.Socket;
 
 public abstract class TCPListener implements  Listener {
-    final static int port = 8532;
+    final static int port = 5000;
     private Socket userSocket;
     private BufferedReader in ;
     private PrintWriter out ;

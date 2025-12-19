@@ -21,10 +21,22 @@ public class ContactList {
     private ContactList(){
 
     }
+    //pour les connexions de plusieurs utilisateurs , on va stocker pour chacun son numero de port
+    private final Map<String,Integer> userTCPports= new ConcurrentHashMap<>();
+    public InetAddress getIp(String login) {
+        return connectedUsersMap.get(login);
+    }
+    //un getteur pour le port sauquel le client est connecté
+    public Integer getTCPport(String login)
+    {
+
+        return userTCPports.get(login);
+    }
     public void addnewUser(User user1) {
         String login1 = user1.getLogin();
         InetAddress addressIP1 = user1.getUserIPaddress();
         connectedUsersMap.put(login1, addressIP1);
+        userTCPports.put(login1, user1.getTCPport());
     }
 
     public  void deleteUser(String login1) {
@@ -35,7 +47,7 @@ public class ContactList {
         Set<String> Logins = connectedUsersMap.keySet();
         System.out.println("|------------|** List of all the logins of the connected users **|------------| \n ");
         for (String login : Logins) {
-            System.out.println("Login:\n " + login);
+            System.out.println("Login: " + login);
         }
 
     }
@@ -68,6 +80,7 @@ public class ContactList {
         connectedUsersMap.remove(login);
         System.out.println("chatsytem.User "+login+" disconnected, the login " + login + " is now free");
     }
+/*methodes de gestion de ports pour les utilisateurs */
 
 
 }

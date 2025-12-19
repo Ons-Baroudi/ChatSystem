@@ -38,8 +38,9 @@ public class BroadcastSender {
     }
 
 
-    public void sendJoin(String login, InetAddress userIPaddress) throws IOException {
-        sendMessage("JOIN;"+login+";"+userIPaddress);
+    public void sendJoin(String login, InetAddress userIPaddress, int TCP_PORT) throws IOException {
+        sendMessage("JOIN;"+login+";"+userIPaddress+";"+ TCP_PORT);
+
     }
 
     public void sendRename(String oldLogin, String newLogin) throws IOException {
@@ -50,8 +51,8 @@ public class BroadcastSender {
         sendMessage("LEAVE;"+login);
     }
 
-    public void sendWhoIAM(String login, InetAddress userIPaddress) throws IOException {
-        sendMessage("WHOIAM;"+login+";"+userIPaddress);
+    public void sendWhoIAM(String login, InetAddress userIPaddress,int TCP_PORT) throws IOException {
+        sendMessage("WHOIAM;"+login+";"+userIPaddress+";"+ TCP_PORT);
     }
 
 

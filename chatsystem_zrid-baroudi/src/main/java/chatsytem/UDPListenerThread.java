@@ -11,9 +11,10 @@ public class UDPListenerThread implements Runnable
     private DatagramSocket socket;
 // local login of the machine receiving the commands
      private final String loginLocal;
-
-     public UDPListenerThread(String loginLocal) throws SocketException {
+    private final int tcpPortLocal;
+     public UDPListenerThread(String loginLocal, int tcpPortLocal) throws SocketException {
          this.loginLocal=loginLocal;
+         this.tcpPortLocal=tcpPortLocal;
          socket = new DatagramSocket(null);
          // optional but helpful for testing :two terminals can listen on the same port
          socket.setReuseAddress(true);
@@ -59,7 +60,7 @@ public class UDPListenerThread implements Runnable
             // 1) JOIN
             // ----------------------------------------------------
             case "JOIN": {
-                if (parts.length < 3) {
+                if (parts.length < 4) {
                     System.out.println("[DEBUG] Malformed JOIN: " + msg);
                     break;
                 }
@@ -67,6 +68,7 @@ public class UDPListenerThread implements Runnable
                 String newLogin = parts[1].trim();
                 InetAddress newIP = senderAdr;                  // IP de celui qui a envoyé le JOIN
                 InetAddress myIP = NetworkUtils.getRealLocalIP();  // IP locale
+                int tcpPORT= Integer.parseInt(parts[3].trim());
 
                 // Est-ce que c'est mon propre broadcast qui revient ?
                 boolean isEchoFromMe =
@@ -76,7 +78,7 @@ public class UDPListenerThread implements Runnable
                 if (isEchoFromMe) {
                     // Au pire, on s'assure que je suis dans la liste locale
                     if (!ContactList.getInstance().exists(newLogin)) {
-                        ContactList.getInstance().addnewUser(new User(newLogin, newIP));
+                        ContactList.getInstance().addnewUser(new User(newLogin, newIP,tcpPORT));
                     }
                     break;
                 }
@@ -96,12 +98,12 @@ public class UDPListenerThread implements Runnable
                     }
                 } else {
                     // Nouveau pseudo jamais vu : je l'ajoute
-                    ContactList.getInstance().addnewUser(new User(newLogin, newIP));
+                    ContactList.getInstance().addnewUser(new User(newLogin, newIP,tcpPORT));
 
                     // et je me présente
                     try {
                         BroadcastSender sender = new BroadcastSender();
-                        sender.sendWhoIAM(loginLocal, myIP);
+                        sender.sendWhoIAM(loginLocal, myIP,tcpPortLocal);
                     } catch (IOException e) {
                         e.printStackTrace();
                     }
@@ -118,10 +120,16 @@ public class UDPListenerThread implements Runnable
                 break;
                 // used by an old user to send his login to a new user
             case "WHOIAM":
+                if (parts.length <4) {
+                    System.out.println("DEBUG: malformed whoiam "+ msg);
+                    break;
+                }
                 String existingLogin = parts[1].trim();
                 InetAddress existingIP = senderAdr;
+               // int existingTCPport= Integer.parseInt(parts[3].trim());
+                int existingTCPPort=Integer.parseInt(parts[3].trim());
                 if (!existingLogin.equals(loginLocal)) {
-                    ContactList.getInstance().addnewUser(new User(existingLogin, existingIP));
+                    ContactList.getInstance().addnewUser(new User(existingLogin, existingIP, existingTCPPort));
                     System.out.println("Existing user discovered: " + existingLogin);
                 }
                 break;

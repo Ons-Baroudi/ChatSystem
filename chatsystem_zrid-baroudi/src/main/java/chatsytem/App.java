@@ -2,69 +2,114 @@ package chatsytem;
 
 import java.net.InetAddress;
 import java.util.Scanner;
-//Console Interface
+
 public class App {
 
+  // Ports cohérents
+  private static final int UDP_PORT = 4450;
+  //private static final int TCP_PORT = 5000;
   public static void main(String[] args) throws Exception {
 
-    Scanner sca=new Scanner(System.in);
-    Control ctrl=new Control();
-    //Preparing broadcast to send protocols JOIN, RENAME, LEAVE
-    BroadcastSender sender= new BroadcastSender();
-    String login;
-    while(true) {
-      System.out.println("Enter your chosen Login please: ");
-      login=sca.nextLine().trim();
-      boolean done= ctrl.create_login(login,NetworkUtils.getRealLocalIP());
-      if (done) {
-        break;
+    int TCP_PORT= 5002;
+    if(args.length >= 1) {
+      try {
+        TCP_PORT= Integer.parseInt(args[0]);
+      } catch (NumberFormatException e) {
+        System.out.println("Invalid TCP port . using default 5002");
       }
-      //System.out.println("Please try another login \n");
     }
 
 
-    //Starting UDP Listening
-    UDPListenerThread listener=new UDPListenerThread(login);
+    Scanner sca = new Scanner(System.in);
+    Control ctrl = new Control();
+    BroadcastSender sender = new BroadcastSender();
+
+    String login;
+
+    // 1) Choix login local
+    while (true) {
+      System.out.println("Enter your chosen Login please: ");
+      login = sca.nextLine().trim();
+      boolean done = ctrl.create_login(login, NetworkUtils.getRealLocalIP());
+      if (done) break;
+    }
+
+    // 2) UDP listener
+    UDPListenerThread listener = new UDPListenerThread(login,TCP_PORT);
     Thread listenerThread = new Thread(listener);
-    //used so the thread ends when main ends
     listenerThread.setDaemon(true);
     listenerThread.start();
-    System.out.println("UDP listener started on port 4450");
+    System.out.println("UDP listener started on port " + UDP_PORT);
 
-    //join sent to announce user's existence
-    sender.sendJoin(login,NetworkUtils.getRealLocalIP());
-    //Declaration of usable commands
-    //System.out.println("welcome "+ login+" your are now connected in our community! Congrats and have fun");
-    System.out.println("\ncommandes to use in this session to simplify your life: ");
-    System.out.println("r <newLogin> -> rename your login" );
-    System.out.println("s            -> show connected users" );
-    System.out.println("l            -> leave the chat (everyone will be notified)" );
-    System.out.println("> " );
+    // 3) TCP server (incoming private chats)
+    TCPServer tcpServer = new TCPServer(TCP_PORT); // => adapte ton constructeur, sinon voir note plus bas
+    Thread tcpThread = new Thread(() -> {
+      try {
+        tcpServer.startListening();
+      } catch (Exception e) {
+        System.err.println("TCP server stopped: " + e.getMessage());
+      }
+    });
+    tcpThread.setDaemon(true);
+    tcpThread.start();
+    System.out.println("TCP server started (incoming chats) on port " + TCP_PORT);
+
+    // 4) Broadcast JOIN
+    sender.sendJoin(login, NetworkUtils.getRealLocalIP(),TCP_PORT);
+
+    // 5) Help commands
+    System.out.println("\ncommandes to use in this session:");
+    System.out.println("r <newLogin>           -> rename your login");
+    System.out.println("s                      -> show connected users");
+    System.out.println("m <login> <message>    -> send a private TCP message");
+    System.out.println("l                      -> leave the chat (everyone will be notified)");
 
     boolean running = true;
     while (running) {
       System.out.print("> ");
-      String line = sca.nextLine();
-      line = line.trim();
+      String line = sca.nextLine().trim();
 
       if (line.startsWith("r ")) {
         String newLogin = line.substring(2).trim();
-        boolean updated= ctrl.update_login(login,newLogin,NetworkUtils.getRealLocalIP());
-          if(updated){
-            sender.sendRename(login, newLogin);
-            login = newLogin;
-            System.out.println("Login renamed locally to : "+ login+ "\n");}
-          else {
-            //System.out.println("Failed, invalid login or maybe already taken.\n");
-          }
+
+        boolean updated = ctrl.update_login(login, newLogin, NetworkUtils.getRealLocalIP());
+        if (updated) {
+          sender.sendRename(login, newLogin);
+          login = newLogin;
+          System.out.println("Login renamed locally to: " + login);
+        }
 
       } else if (line.equals("s")) {
-        // showing local list
         ContactList.getInstance().showUsersLogins();
+
       } else if (line.equals("l")) {
         ctrl.disconnect(login);
         sender.sendLeave(login);
-        running=false;
+        running = false;
+
+      } else if (line.startsWith("m")) {
+        // format: m <login> <message>
+        String[] parts = line.split(" ", 3);
+        if (parts.length < 3) {
+          System.out.println("Usage: m <login> <message>");
+        } else {
+          String target = parts[1];
+          String msg = parts[2];
+
+          InetAddress ip = ContactList.getInstance().getIp(target);
+          Integer targetTCPport= ContactList.getInstance().getTCPport(target);
+          if (ip == null || targetTCPport==null) {
+            System.out.println("User not found: " + target);
+          } else {
+            try {
+              String payload = login + ": " + msg; // inclure l'expéditeur
+              String ack = chatSender.send(ip.getHostAddress(), targetTCPport,target, payload);
+              System.out.println("Server ack: " + ack);
+            } catch (Exception e) {
+              System.err.println("TCP send failed: " + e.getMessage());
+            }
+          }
+        }
 
       } else {
         System.out.println("Unknown command");
@@ -73,6 +118,5 @@ public class App {
 
     System.out.println("closed session, bye");
     sca.close();
-
-  }}
-
+  }
+}

@@ -5,13 +5,26 @@ public class User {
 
     private String login;
     private InetAddress userIPaddress;
+
+    public Integer getTCPport() {
+        return tcpPort;
+    }
+
     private enum Connectionstate { CONNECTED, DISCONNECTED};
     private Connectionstate userstate;
+    private  int tcpPort ;
 
-    User(String login, InetAddress userIPaddress){
+   public User(String login, InetAddress userIPaddress){
         this.login=login ;
         this.userIPaddress=userIPaddress;
         this.userstate=Connectionstate.DISCONNECTED;
+
+    }
+    public User(String login, InetAddress userIPaddress, int tcpPort){
+        this.login=login ;
+        this.userIPaddress=userIPaddress;
+        this.userstate=Connectionstate.DISCONNECTED;
+        this.tcpPort = tcpPort;
 
     }
 
@@ -22,6 +35,7 @@ public class User {
     public InetAddress getUserIPaddress() {
         return userIPaddress;
     }
+
 
      //FUNCTIONS TO USE FOR THE TCP part
 
