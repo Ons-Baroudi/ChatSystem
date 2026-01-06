@@ -1,6 +1,8 @@
 package chatsytem;
 
+import javax.swing.*;
 import java.net.InetAddress;
+import java.net.Socket;
 import java.util.Scanner;
 
 public class App {
@@ -102,12 +104,19 @@ public class App {
             System.out.println("User not found: " + target);
           } else {
             try {
-              String payload = login + ": " + msg; // inclure l'expéditeur
-              String ack = chatSender.send(ip.getHostAddress(), targetTCPport,target, payload);
-              System.out.println("Server ack: " + ack);
+              Socket sock = new Socket(ip.getHostAddress(), targetTCPport);
+
+              String finalLogin = login;
+              SwingUtilities.invokeLater(() -> {
+                ChatFrame frame = new ChatFrame("Client:Window", sock, finalLogin, target);
+                frame.setVisible(true);
+              });
+
             } catch (Exception e) {
-              System.err.println("TCP send failed: " + e.getMessage());
+              System.err.println("TCP chat failed: " + e.getMessage());
             }
+
+
           }
         }
 

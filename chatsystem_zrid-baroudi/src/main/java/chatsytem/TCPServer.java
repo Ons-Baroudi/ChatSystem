@@ -23,10 +23,8 @@ public class TCPServer{
 
         while (running) {
             Socket socketClient = serverSocket.accept();
-            System.out.println("New client from " + socketClient.getRemoteSocketAddress());
-
-            Thread t = new Thread(new ChatHandler(socketClient));
-            t.start();
+            ChatFrame frame = new ChatFrame("Server:Window", socketClient, "Kenza", "Ons");
+            frame.setVisible(true);
         }
     }
 
