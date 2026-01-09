@@ -1,8 +1,7 @@
 package chatsytem;
 
 import java.net.*;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class ContactList {
@@ -80,7 +79,10 @@ public class ContactList {
         connectedUsersMap.remove(login);
         System.out.println("chatsytem.User "+login+" disconnected, the login " + login + " is now free");
     }
-/*methodes de gestion de ports pour les utilisateurs */
-
+    public List<String> getAllLogins() {
+        List<String> res = new ArrayList<>(connectedUsersMap.keySet());
+        Collections.sort(res, String.CASE_INSENSITIVE_ORDER);
+        return res;
+    }
 
 }

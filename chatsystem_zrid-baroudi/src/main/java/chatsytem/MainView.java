@@ -1,4 +1,4 @@
-/*
+
 package chatsytem;
 
 import javax.imageio.ImageIO;
@@ -205,7 +205,7 @@ public class MainView extends JFrame implements Runnable {
      * Refresh users list from a simple List<String>.
      * busyUsers can be null if you don't manage busy state.
      */
-/*
+
     public void refreshUserList(List<String> usernames, String currentUsername, List<String> busyUsers) {
 
         SwingUtilities.invokeLater(() -> {
@@ -295,4 +295,3 @@ public class MainView extends JFrame implements Runnable {
 }
 
 
-*/

@@ -1,4 +1,4 @@
-/*
+
 package chatsytem;
 
 import javax.swing.*;
@@ -14,7 +14,7 @@ import java.util.Locale;
 /**
  * First window: asks for username.
  */
-/*
+
 public class ViewGetLogin extends JFrame {
 
     public interface Observer {
@@ -99,4 +99,4 @@ public class ViewGetLogin extends JFrame {
         return formatter.format(new Date());
     }
 }
-*/
+

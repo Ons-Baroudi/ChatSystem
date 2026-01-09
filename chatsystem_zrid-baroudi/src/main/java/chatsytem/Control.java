@@ -72,6 +72,7 @@ public class Control {
         return false;
     }
 
+
     public void disconnect(String login) throws UnknownHostException {
         ContactList.getInstance().disconnect(login);
     }

@@ -1,16 +1,39 @@
 package chatsytem;
 
 import javax.swing.SwingUtilities;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.net.InetAddress;
 import java.net.Socket;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class ChatAPI {
 
-    private final String myLogin;
+    private volatile String myLogin;
+
+    // Toutes les fenêtres de chat ouvertes (thread-safe)
+    private final Set<ChatFrame> openFrames = ConcurrentHashMap.newKeySet();
 
     public ChatAPI(String myLogin) {
         this.myLogin = myLogin;
     }
+
+
+    public void setMyLogin(String myLogin) {
+        if (myLogin == null || myLogin.isBlank()) return;
+        this.myLogin = myLogin.trim();
+
+        for (ChatFrame f : openFrames) {
+            if (f != null && f.isDisplayable()) {
+                // met à jour local + envoie RENAME au distant
+                f.notifyMyLoginChanged(this.myLogin);
+            }
+        }
+
+        openFrames.removeIf(f -> f == null || !f.isDisplayable());
+    }
+
 
     /** API: ouvrir une fenêtre de chat vers un login (ex: "Kenza") */
     public void openChatWith(String targetLogin) throws Exception {
@@ -28,8 +51,10 @@ public class ChatAPI {
                     "Chat: " + myLogin + " -> " + targetLogin,
                     sock,
                     myLogin,
-                    targetLogin // affichage initial, confirmé après HELLO
+                    targetLogin
             );
+
+            registerFrame(frame);
             frame.setVisible(true);
         });
     }
@@ -37,9 +62,27 @@ public class ChatAPI {
     /** API: appelée par le serveur TCP quand une socket entrante arrive */
     public void onIncomingChat(Socket sock) {
         SwingUtilities.invokeLater(() -> {
-            // other sera découvert via HELLO handshake dans ChatFrame :contentReference[oaicite:5]{index=5}
             ChatFrame frame = new ChatFrame("Incoming chat", sock, myLogin, null);
+
+            registerFrame(frame);
             frame.setVisible(true);
+        });
+    }
+
+    /** Enregistre la fenêtre et la retire automatiquement quand elle se ferme */
+    private void registerFrame(ChatFrame frame) {
+        openFrames.add(frame);
+
+        frame.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosed(WindowEvent e) {
+                openFrames.remove(frame);
+            }
+
+            @Override
+            public void windowClosing(WindowEvent e) {
+                openFrames.remove(frame);
+            }
         });
     }
 }
