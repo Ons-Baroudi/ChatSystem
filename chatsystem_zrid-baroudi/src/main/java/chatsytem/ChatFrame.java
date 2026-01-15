@@ -533,7 +533,7 @@ public class ChatFrame extends JFrame implements AutoCloseable {
             setOpaque(false);
 
             Color bg = sentByMe ? new Color(0x1F2937) : Color.WHITE; // foncé vs clair
-            Color fg = sentByMe ? Color.WHITE : new Color(0x111827);
+            Color fg = sentByMe ? Color.WHITE : new Color(0x111927);
 
             BubblePanel bubble = new BubblePanel(bg, 16);
             bubble.setLayout(new BorderLayout());
@@ -555,8 +555,8 @@ public class ChatFrame extends JFrame implements AutoCloseable {
             bubble.add(msg, BorderLayout.CENTER);
             bubble.add(bottom, BorderLayout.SOUTH);
 
-            // largeur max d'une bulle (adaptatif)
-            bubble.setMaximumSize(new Dimension(300, Integer.MAX_VALUE));
+            // largeur d'une bulle
+            bubble.setMaximumSize(new Dimension(100, Integer.MAX_VALUE));
 
             add(bubble, BorderLayout.CENTER);
         }

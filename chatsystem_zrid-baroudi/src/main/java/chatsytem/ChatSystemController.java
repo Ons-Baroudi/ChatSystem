@@ -2,10 +2,12 @@ package chatsytem;
 
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
+import java.io.File;
 import java.net.InetAddress;
+import java.sql.SQLException;
 import java.util.List;
 
-public class ChatSystemController {
+public class ChatSystemController implements  ModelListener{
 
     private final int tcpPort;
 
@@ -25,13 +27,50 @@ public class ChatSystemController {
     private MainView mainView;
 
     private Timer refreshTimer;
+    private DBinit db;
+    private String dbPath;
 
     public ChatSystemController(int tcpPort) {
         this.tcpPort = tcpPort;
     }
 
+    //gestion de la database
+    @Override
+    public void callModelResponse(ModelResponse response) {
+        if (!response.isSuccess()) {
+            // si une UI existe -> popup, sinon stderr
+            if (loginView != null) loginView.displayErrorPopup(response.getMessage());
+            else if (mainView != null) mainView.displayErrorPopup(response.getMessage());
+            else System.err.println("DB error: " + response.getMessage());
+
+            // tu peux quitter si tu veux
+            System.exit(0);
+        } else {
+            System.out.println("DB: " + response.getMessage());
+        }
+    }
+
     /** Lance l'appli UI: affiche la fenêtre login */
     public void start() {
+        db = DBinit.getInstance();
+        db.addListener(this);
+        dbPath= System.getProperty("user.home")+ File.separator+ "chatSystem.db";
+        System.out.println("DB path = " + dbPath);
+        db.connect(dbPath);
+        try (java.sql.Connection c = java.sql.DriverManager.getConnection("jdbc:sqlite:" + dbPath);
+             java.sql.Statement st = c.createStatement();
+             java.sql.ResultSet rs = st.executeQuery(
+                     "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name"
+             )) {
+
+            System.out.println("=== Tables ===");
+            while (rs.next()) {
+                System.out.println(rs.getString(1));
+            }
+            System.out.println("==============");
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
         SwingUtilities.invokeLater(() -> {
             loginView = new ViewGetLogin("ChatSystem - Login");
             loginView.addObserver(username -> onLoginSubmitted(username));
@@ -57,6 +96,14 @@ public class ChatSystemController {
 
             // login validé
             this.login = chosen;
+
+
+//ajout à la dn  (mettre plus tard dans une fonction)
+            String myIpStr = myIp.getHostAddress();
+            DBrequetes dbReq = new DBrequetes(dbPath);
+            dbReq.insertUser(myIpStr, login);
+            //
+
 
             // fermer login view
             loginView.dispose();
@@ -181,4 +228,5 @@ public class ChatSystemController {
         List<String> users = ContactList.getInstance().getAllLogins(); // on ajoute cette méthode
         mainView.refreshUserList(users, login, null); // busyUsers = null :contentReference[oaicite:5]{index=5}
     }
+
 }
