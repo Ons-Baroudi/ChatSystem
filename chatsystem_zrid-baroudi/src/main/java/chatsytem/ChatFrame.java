@@ -432,7 +432,8 @@ public class ChatFrame extends JFrame implements AutoCloseable {
             try {
                 while (!Thread.currentThread().isInterrupted()) {
                     String message = din.readUTF();
-                    onIncoming(message);
+                    SwingUtilities.invokeLater(() -> onIncoming(message));
+
                 }
             } catch (EOFException eof) {
                 addSystemLine("Connexion fermée.");
