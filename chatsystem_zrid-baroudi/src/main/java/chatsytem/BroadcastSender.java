@@ -48,8 +48,10 @@ public class BroadcastSender {
     }
 
     public void sendLeave(String login) throws IOException {
-        sendMessage("LEAVE;"+login);
+        sendMessage("LEAVE;" + login);
     }
+
+
 
     public void sendWhoIAM(String login, InetAddress userIPaddress,int TCP_PORT) throws IOException {
         sendMessage("WHOIAM;"+login+";"+userIPaddress+";"+ TCP_PORT);

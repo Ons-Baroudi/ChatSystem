@@ -41,4 +41,26 @@ public class DBrequetes {
         }
     }
 
+    public boolean updateUserLogin(String ip, String newLogin) throws SQLException {
+        String sql = "UPDATE \"User\" SET login = ? WHERE ip = ?";
+        try (Connection c = openConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, newLogin);
+            ps.setString(2, ip);
+            // executeUpdate() returns the number of rows updated
+            return ps.executeUpdate() > 0;
+        }
+
+    }
+    public boolean deleteUser(String ip) throws SQLException {
+        String sql = "DELETE FROM \"User\" WHERE ip = ?";
+        try (Connection c = openConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+
+            ps.setString(1, ip);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+
 }

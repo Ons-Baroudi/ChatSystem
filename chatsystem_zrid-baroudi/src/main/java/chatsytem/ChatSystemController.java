@@ -4,6 +4,8 @@ import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import java.io.File;
 import java.net.InetAddress;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.List;
 
@@ -29,6 +31,7 @@ public class ChatSystemController implements  ModelListener{
     private Timer refreshTimer;
     private DBinit db;
     private String dbPath;
+    private DBrequetes dbReq;
 
     public ChatSystemController(int tcpPort) {
         this.tcpPort = tcpPort;
@@ -56,7 +59,9 @@ public class ChatSystemController implements  ModelListener{
         db.addListener(this);
         dbPath= System.getProperty("user.home")+ File.separator+ "chatSystem.db";
         System.out.println("DB path = " + dbPath);
+        dbReq = new DBrequetes(dbPath);
         db.connect(dbPath);
+
         try (java.sql.Connection c = java.sql.DriverManager.getConnection("jdbc:sqlite:" + dbPath);
              java.sql.Statement st = c.createStatement();
              java.sql.ResultSet rs = st.executeQuery(
@@ -80,6 +85,7 @@ public class ChatSystemController implements  ModelListener{
 
     /** Callback ViewGetLogin */
     private void onLoginSubmitted(String username) {
+
         String chosen = (username == null) ? "" : username.trim();
         if (chosen.isEmpty()) {
             loginView.displayErrorPopup("Username cannot be empty.");
@@ -100,7 +106,7 @@ public class ChatSystemController implements  ModelListener{
 
 //ajout à la dn  (mettre plus tard dans une fonction)
             String myIpStr = myIp.getHostAddress();
-            DBrequetes dbReq = new DBrequetes(dbPath);
+
             dbReq.insertUser(myIpStr, login);
             //
 
@@ -113,6 +119,31 @@ public class ChatSystemController implements  ModelListener{
 
         } catch (Exception e) {
             loginView.displayErrorPopup("Startup failed: " + e.getMessage());
+        }
+    }
+    private void shutdownAndDeleteUser() {
+        try {
+            InetAddress myIp = NetworkUtils.getRealLocalIP();
+            String myIpStr = myIp.getHostAddress();
+
+            // 1) Broadcast LEAVE pour que les autres te retirent de leur liste (optionnel mais recommandé)
+            try {
+                sender.sendLeave(login);
+                // à coder côté BroadcastSender + UDPListener
+            } catch (Exception ignored) {}
+
+            // 2) Supprimer en base
+            boolean deleted = dbReq.deleteUser(myIpStr);
+            System.out.println("DB delete user: ip=" + myIpStr + " deleted=" + deleted);
+
+            // 3) Arrêter les threads proprement (si tu as des flags stop)
+            if (refreshTimer != null) refreshTimer.stop();
+            // udpListener.stop(); tcpServer.stop(); etc... si tu as ces méthodes
+
+        } catch (Exception ex) {
+            System.err.println("Shutdown failed: " + ex.getMessage());
+        } finally {
+            System.exit(0);
         }
     }
 
@@ -145,6 +176,7 @@ public class ChatSystemController implements  ModelListener{
         // UI principale
         SwingUtilities.invokeLater(() -> {
             mainView = new MainView("ChatSystem", login); // ton constructeur :contentReference[oaicite:1]{index=1}
+
             mainView.addObserver(new MainView.Observer() {
                 @Override public void onInitiateConnection(String username) {
                     openChat(username);
@@ -153,7 +185,16 @@ public class ChatSystemController implements  ModelListener{
                 @Override public void onChangeUsername(String newUsername) {
                     rename(newUsername);
                 }
+
+
             });
+            mainView.addWindowListener(new java.awt.event.WindowAdapter() {
+                @Override
+                public void windowClosing(java.awt.event.WindowEvent e) {
+                    shutdownAndDeleteUser();
+                }
+            });
+
 
             mainView.setTextFieldUsername(login); // tu l'as déjà :contentReference[oaicite:2]{index=2}
             mainView.run(); // ton MainView implémente Runnable :contentReference[oaicite:3]{index=3}
@@ -196,7 +237,9 @@ public class ChatSystemController implements  ModelListener{
 
 // et mets à jour le champ username dans MainView si besoin
             mainView.setTextFieldUsername(login);
-
+            //ajout dans la base de donnes
+            String myIpStr = myIp.getHostAddress();
+            boolean okDb = dbReq.updateUserLogin(myIpStr, login);
 
           /*  boolean updated = ctrl.update_login(login, wanted, myIp);
             if (!updated) {

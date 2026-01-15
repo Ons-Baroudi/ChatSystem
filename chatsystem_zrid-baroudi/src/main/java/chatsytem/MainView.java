@@ -42,7 +42,7 @@ public class MainView extends JFrame implements Runnable {
     public MainView(String title, String currentUsername) {
 
         setTitle(title);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
         setSize(600, 500);
         setLocationRelativeTo(null);
         setResizable(false);
