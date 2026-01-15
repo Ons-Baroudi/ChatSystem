@@ -233,7 +233,22 @@ public class ChatFrame extends JFrame implements AutoCloseable {
 
     private static final long serialVersionUID = 1L;
 
+    // Affichage bulle (heure courte)
     private static final DateTimeFormatter TS = DateTimeFormatter.ofPattern("HH:mm");
+    // Stockage BDD (triable)
+    private static final DateTimeFormatter DB_TS = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+    private String nowDb() {
+        return LocalDateTime.now().format(DB_TS);
+    }
+
+    private String myIpStr() {
+        return sock.getLocalAddress().getHostAddress();
+    }
+
+    private String peerIpStr() {
+        return sock.getInetAddress().getHostAddress();
+    }
 
     // ---- Networking ----
     private final Socket sock;
@@ -251,11 +266,16 @@ public class ChatFrame extends JFrame implements AutoCloseable {
     private final JTextField input = new JTextField();
     private final JButton sendBtn = new JButton("Send");
 
-    public ChatFrame(String title, Socket sock, String me, String other) {
+    private final DBrequetes db;
+
+    private JLabel headerLabel;
+
+    public ChatFrame(String title, Socket sock, String me, String other, DBrequetes db) {
         super(title);
         this.sock = sock;
         this.me = me;
         this.other = other;
+        this.db = db;
 
         // Messages container (vertical)
         messagesPanel.setLayout(new BoxLayout(messagesPanel, BoxLayout.Y_AXIS));
@@ -268,6 +288,9 @@ public class ChatFrame extends JFrame implements AutoCloseable {
 
         buildUI();
         setupSocketAndStartReceiver();
+
+        // ✅ Charger historique après init UI + socket
+        loadHistoryFromDb();
     }
 
     // ---------- UI ----------
@@ -331,8 +354,6 @@ public class ChatFrame extends JFrame implements AutoCloseable {
         refreshHeaderTitle();
     }
 
-    private JLabel headerLabel;
-
     private void refreshHeaderTitle() {
         if (headerLabel == null) return;
         SwingUtilities.invokeLater(() -> headerLabel.setText("Chat: " + me + " <-> " + (other != null ? other : "…")));
@@ -341,19 +362,27 @@ public class ChatFrame extends JFrame implements AutoCloseable {
 
     private void addBubble(String text, boolean sentByMe) {
         String time = LocalDateTime.now().format(TS);
+        addBubbleWithTime(text, sentByMe, time);
+    }
+
+    // ✅ Pour l'historique : time est déjà la chaîne à afficher (HH:mm) ou on extrait depuis sent_at
+    private void addBubbleWithTime(String text, boolean sentByMe, String timeOrSentAt) {
+
+        // si on reçoit un sent_at complet (yyyy-MM-dd HH:mm:ss), on affiche HH:mm
+        String time = timeOrSentAt;
+        if (timeOrSentAt != null && timeOrSentAt.length() >= 16) {
+            // "yyyy-MM-dd HH:mm:ss" => "HH:mm" à partir de l'index 11
+            time = timeOrSentAt.substring(11, 16);
+        }
 
         JPanel row = new JPanel(new BorderLayout());
         row.setOpaque(false);
         row.setBorder(new EmptyBorder(4, 2, 4, 2));
 
-        // Bubble
         MessageBubble bubble = new MessageBubble(text, time, sentByMe);
 
-        if (sentByMe) {
-            row.add(bubble, BorderLayout.EAST);
-        } else {
-            row.add(bubble, BorderLayout.WEST);
-        }
+        if (sentByMe) row.add(bubble, BorderLayout.EAST);
+        else row.add(bubble, BorderLayout.WEST);
 
         messagesPanel.add(row);
         messagesPanel.add(Box.createVerticalStrut(2));
@@ -361,7 +390,6 @@ public class ChatFrame extends JFrame implements AutoCloseable {
         messagesPanel.revalidate();
         messagesPanel.repaint();
 
-        // auto-scroll bottom
         SwingUtilities.invokeLater(() -> {
             JScrollBar bar = scrollPane.getVerticalScrollBar();
             bar.setValue(bar.getMaximum());
@@ -369,7 +397,6 @@ public class ChatFrame extends JFrame implements AutoCloseable {
     }
 
     private void addSystemLine(String text) {
-        // petit message centré style “System”
         JPanel row = new JPanel(new BorderLayout());
         row.setOpaque(false);
         row.setBorder(new EmptyBorder(6, 2, 6, 2));
@@ -427,6 +454,26 @@ public class ChatFrame extends JFrame implements AutoCloseable {
         }
     }
 
+    // ✅ Chargement historique depuis la BDD
+    private void loadHistoryFromDb() {
+        if (db == null) return;
+
+        try {
+            java.util.List<String[]> hist = db.getMessages(myIpStr(), peerIpStr());
+
+            for (String[] m : hist) {
+                String senderIP = m[0];
+                String contenu  = m[1];
+                String sentAt   = m[2];
+
+                boolean sentByMe = senderIP != null && senderIP.equals(myIpStr());
+                addBubbleWithTime(contenu, sentByMe, sentAt);
+            }
+        } catch (Exception e) {
+            addSystemLine("DB: historique impossible: " + e.getMessage());
+        }
+    }
+
     private void onIncoming(String message) {
         if (message == null) return;
 
@@ -440,7 +487,6 @@ public class ChatFrame extends JFrame implements AutoCloseable {
             return;
         }
 
-        // optionnel: gestion rename via TCP
         if (message.startsWith("RENAME:")) {
             String newOther = message.substring("RENAME:".length()).trim();
             if (!newOther.isEmpty()) {
@@ -457,6 +503,15 @@ public class ChatFrame extends JFrame implements AutoCloseable {
             return;
         }
 
+        // ✅ BDD: sauvegarder message reçu
+        try {
+            if (db != null) {
+                db.insertMessage(myIpStr(), peerIpStr(), peerIpStr(), message, nowDb());
+            }
+        } catch (Exception e) {
+            addSystemLine("DB: insert recv failed: " + e.getMessage());
+        }
+
         addBubble(message, false);
     }
 
@@ -467,6 +522,15 @@ public class ChatFrame extends JFrame implements AutoCloseable {
         input.setText("");
         addBubble(msg, true);
         sendRaw(msg);
+
+        // ✅ BDD: sauvegarder message envoyé
+        try {
+            if (db != null) {
+                db.insertMessage(myIpStr(), peerIpStr(), myIpStr(), msg, nowDb());
+            }
+        } catch (Exception e) {
+            addSystemLine("DB: insert send failed: " + e.getMessage());
+        }
 
         if ("quit".equalsIgnoreCase(msg)) {
             sendQuitAndClose();
@@ -525,11 +589,8 @@ public class ChatFrame extends JFrame implements AutoCloseable {
     // ---------- Components ----------
     /** Bulle message (fond + wrap + heure) */
     private static class MessageBubble extends JPanel {
-        private final boolean sentByMe;
-
         MessageBubble(String text, String time, boolean sentByMe) {
             super(new BorderLayout());
-            this.sentByMe = sentByMe;
             setOpaque(false);
 
             Color bg = sentByMe ? new Color(0x1F2937) : Color.WHITE; // foncé vs clair
@@ -539,7 +600,6 @@ public class ChatFrame extends JFrame implements AutoCloseable {
             bubble.setLayout(new BorderLayout());
             bubble.setBorder(new EmptyBorder(10, 12, 8, 12));
 
-            // Wrap: HTML + largeur max via preferred size
             JLabel msg = new JLabel(toHtml(text));
             msg.setForeground(fg);
             msg.setFont(msg.getFont().deriveFont(Font.PLAIN, 13f));
@@ -555,17 +615,14 @@ public class ChatFrame extends JFrame implements AutoCloseable {
             bubble.add(msg, BorderLayout.CENTER);
             bubble.add(bottom, BorderLayout.SOUTH);
 
-            // largeur d'une bulle
             bubble.setMaximumSize(new Dimension(100, Integer.MAX_VALUE));
 
             add(bubble, BorderLayout.CENTER);
         }
 
         private static String toHtml(String s) {
-            // Convertir les retours ligne + échapper minimal
             String safe = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
             safe = safe.replace("\n", "<br/>");
-            // width fixe => wrap automatique
             return "<html><div style='width:260px;'>" + safe + "</div></html>";
         }
     }
@@ -625,4 +682,3 @@ public class ChatFrame extends JFrame implements AutoCloseable {
         }
     }
 }
-

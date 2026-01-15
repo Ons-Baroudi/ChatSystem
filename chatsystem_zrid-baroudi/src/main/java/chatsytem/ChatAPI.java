@@ -3,6 +3,7 @@ package chatsytem;
 import javax.swing.SwingUtilities;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.io.IOException;
 import java.net.InetAddress;
 import java.net.Socket;
 import java.util.Set;
@@ -14,9 +15,10 @@ public class ChatAPI {
 
     // Toutes les fenêtres de chat ouvertes (thread-safe)
     private final Set<ChatFrame> openFrames = ConcurrentHashMap.newKeySet();
-
-    public ChatAPI(String myLogin) {
+    private final DBrequetes db;
+    public ChatAPI(String myLogin, DBrequetes db) {
         this.myLogin = myLogin;
+        this.db = db;
     }
 
 
@@ -36,7 +38,7 @@ public class ChatAPI {
 
 
     /** API: ouvrir une fenêtre de chat vers un login (ex: "Kenza") */
-    public void openChatWith(String targetLogin) throws Exception {
+    public void openChatWith(String targetLogin) throws IOException {
         InetAddress ip = ContactList.getInstance().getIp(targetLogin);
         Integer port = ContactList.getInstance().getTCPport(targetLogin);
 
@@ -46,12 +48,13 @@ public class ChatAPI {
 
         Socket sock = new Socket(ip.getHostAddress(), port);
 
+
         SwingUtilities.invokeLater(() -> {
             ChatFrame frame = new ChatFrame(
-                    "Chat: " + myLogin + " -> " + targetLogin,
+                    "Chat : " + myLogin + " -> " + targetLogin,
                     sock,
                     myLogin,
-                    targetLogin
+                    targetLogin, db
             );
 
             registerFrame(frame);
@@ -62,7 +65,7 @@ public class ChatAPI {
     /** API: appelée par le serveur TCP quand une socket entrante arrive */
     public void onIncomingChat(Socket sock) {
         SwingUtilities.invokeLater(() -> {
-            ChatFrame frame = new ChatFrame("Incoming chat", sock, myLogin, null);
+            ChatFrame frame = new ChatFrame("Incoming chat", sock, myLogin, null,db);
 
             registerFrame(frame);
             frame.setVisible(true);

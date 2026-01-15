@@ -32,6 +32,7 @@ public class ChatSystemController implements  ModelListener{
     private DBinit db;
     private String dbPath;
     private DBrequetes dbReq;
+    private String myIpStr;
 
     public ChatSystemController(int tcpPort) {
         this.tcpPort = tcpPort;
@@ -105,7 +106,7 @@ public class ChatSystemController implements  ModelListener{
 
 
 //ajout à la dn  (mettre plus tard dans une fonction)
-            String myIpStr = myIp.getHostAddress();
+            myIpStr = myIp.getHostAddress();
 
             dbReq.insertUser(myIpStr, login);
             //
@@ -150,7 +151,8 @@ public class ChatSystemController implements  ModelListener{
     private void bootNetworkAndUI(InetAddress myIp) throws Exception {
 
         // API Chat (ouvrira des ChatFrame)
-        chatApi = new ChatAPI(login);
+        chatApi = new ChatAPI(login,dbReq);
+
 
         // TCP server (incoming chats) -> délègue à ChatAPI
         tcpServer = new TCPServer(tcpPort, chatApi); // ton constructeur actuel :contentReference[oaicite:0]{index=0}
@@ -208,6 +210,15 @@ public class ChatSystemController implements  ModelListener{
     /** Ouvre une fenêtre de chat vers target */
     private void openChat(String target) {
         try {
+            InetAddress targetIP=ContactList.getInstance().getIp(target);
+            if (targetIP ==null) {
+                if (mainView!=null ) mainView.displayErrorPopup("user not found" + target);
+                return;
+            }
+            String tarIPstring= targetIP.getHostAddress();
+
+            int convID=dbReq.getOrCreateConversation(myIpStr,tarIPstring);
+
             chatApi.openChatWith(target); // :contentReference[oaicite:4]{index=4}
         } catch (Exception e) {
             if (mainView != null) mainView.displayErrorPopup("Open chat failed: " + e.getMessage());
