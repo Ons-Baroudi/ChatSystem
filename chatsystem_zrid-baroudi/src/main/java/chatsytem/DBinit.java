@@ -46,8 +46,10 @@ public class DBinit {
                         "conversationID INTEGER NOT NULL, " +
                         "senderIP TEXT NOT NULL, " +
                         "contenu TEXT NOT NULL, " +
-                        "sent_at DATETIME NOT NULL" +
+                        "sent_at DATETIME NOT NULL, " +
+                        "UNIQUE(conversationID, senderIP, contenu, sent_at)" +  // ✅ AJOUT
                         ")");
+
 
         // INDEX (après tables)
         indexSql.put("idx_messages_conv_time",

@@ -64,16 +64,24 @@ public class ContactList {
         }
     }
 
-    public  boolean rename(String oldLogin, String newLogin){
+    public boolean rename(String oldLogin, String newLogin){
         if (connectedUsersMap.containsKey(oldLogin) && !connectedUsersMap.containsKey(newLogin)) {
-            InetAddress ip=connectedUsersMap.remove(oldLogin);
-            connectedUsersMap.put(newLogin,ip);
+            // Mettre à jour connectedUsersMap
+            InetAddress ip = connectedUsersMap.remove(oldLogin);
+            connectedUsersMap.put(newLogin, ip);
+
+            // ✅ AJOUT : Mettre à jour userTCPports aussi !
+            Integer tcpPort = userTCPports.remove(oldLogin);
+            if (tcpPort != null) {
+                userTCPports.put(newLogin, tcpPort);
+            }
+
             return true;
-        }else {
-            //System.out.println("This login is already used.Please choose another one");
+        } else {
             return false;
         }
     }
+
 
     public void disconnect(String login) throws UnknownHostException {
         connectedUsersMap.remove(login);

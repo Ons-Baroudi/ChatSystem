@@ -6,39 +6,38 @@ import java.awt.event.WindowEvent;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.Socket;
-import java.util.Set;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class ChatAPI {
 
     private volatile String myLogin;
-
-    // Toutes les fenêtres de chat ouvertes (thread-safe)
-    private final Set<ChatFrame> openFrames = ConcurrentHashMap.newKeySet();
     private final DBrequetes db;
+
+    // ✅ une seule fenêtre par IP distante
+    private final Map<String, ChatFrame> framesByPeerIp = new ConcurrentHashMap<>();
+
+    // ✅ évite la course: "je clique openChat" mais la connexion entrante arrive avant que la frame soit enregistrée
+    private final Map<String, Boolean> pendingPeers = new ConcurrentHashMap<>();
+
     public ChatAPI(String myLogin, DBrequetes db) {
         this.myLogin = myLogin;
         this.db = db;
     }
 
-
     public void setMyLogin(String myLogin) {
         if (myLogin == null || myLogin.isBlank()) return;
         this.myLogin = myLogin.trim();
 
-        for (ChatFrame f : openFrames) {
+        for (ChatFrame f : framesByPeerIp.values()) {
             if (f != null && f.isDisplayable()) {
-                // met à jour local + envoie RENAME au distant
                 f.notifyMyLoginChanged(this.myLogin);
             }
         }
-
-        openFrames.removeIf(f -> f == null || !f.isDisplayable());
+        framesByPeerIp.entrySet().removeIf(e -> e.getValue() == null || !e.getValue().isDisplayable());
     }
 
-
-    /** API: ouvrir une fenêtre de chat vers un login (ex: "Kenza") */
-    public void openChatWith(String targetLogin) throws IOException {
+    public void openChatWith(String targetLogin) throws Exception {
         InetAddress ip = ContactList.getInstance().getIp(targetLogin);
         Integer port = ContactList.getInstance().getTCPport(targetLogin);
 
@@ -46,45 +45,72 @@ public class ChatAPI {
             throw new IllegalArgumentException("User not found: " + targetLogin);
         }
 
-        Socket sock = new Socket(ip.getHostAddress(), port);
+        String peerIp = ip.getHostAddress();
 
+        // ✅ si déjà ouvert, focus et stop
+        ChatFrame existing = framesByPeerIp.get(peerIp);
+        if (existing != null && existing.isDisplayable()) {
+            SwingUtilities.invokeLater(() -> { existing.toFront(); existing.requestFocus(); });
+            return;
+        }
 
-        SwingUtilities.invokeLater(() -> {
-            ChatFrame frame = new ChatFrame(
-                    "Chat : " + myLogin + " -> " + targetLogin,
-                    sock,
-                    myLogin,
-                    targetLogin, db
-            );
+        // ✅ marque en "pending" avant d'ouvrir la socket (évite double fenêtre si une entrante arrive pendant)
+        pendingPeers.put(peerIp, true);
 
-            registerFrame(frame);
-            frame.setVisible(true);
-        });
+        Socket sock = null;
+        try {
+            sock = new Socket(peerIp, port);
+
+            Socket finalSock = sock;
+            SwingUtilities.invokeLater(() -> {
+                ChatFrame frame = new ChatFrame(
+                        "Chat : " + myLogin + " -> " + targetLogin,
+                        finalSock,
+                        myLogin,
+                        targetLogin,
+                        db
+                );
+                registerFrame(peerIp, frame);
+                pendingPeers.remove(peerIp);
+                frame.setVisible(true);
+            });
+
+        } catch (Exception e) {
+            pendingPeers.remove(peerIp);
+            if (sock != null) try { sock.close(); } catch (IOException ignored) {}
+            throw e;
+        }
     }
 
-    /** API: appelée par le serveur TCP quand une socket entrante arrive */
     public void onIncomingChat(Socket sock) {
-        SwingUtilities.invokeLater(() -> {
-            ChatFrame frame = new ChatFrame("Incoming chat", sock, myLogin, null,db);
+        String peerIp = sock.getInetAddress().getHostAddress();
 
-            registerFrame(frame);
+        // ✅ si on a déjà une discussion (ou une ouverture en cours), on refuse la nouvelle connexion
+        ChatFrame existing = framesByPeerIp.get(peerIp);
+        if ((existing != null && existing.isDisplayable()) || pendingPeers.containsKey(peerIp)) {
+            try { sock.close(); } catch (IOException ignored) {}
+            if (existing != null) {
+                SwingUtilities.invokeLater(() -> { existing.toFront(); existing.requestFocus(); });
+            }
+            return;
+        }
+
+        SwingUtilities.invokeLater(() -> {
+            ChatFrame frame = new ChatFrame("Incoming chat", sock, myLogin, null, db);
+            registerFrame(peerIp, frame);
             frame.setVisible(true);
         });
     }
 
-    /** Enregistre la fenêtre et la retire automatiquement quand elle se ferme */
-    private void registerFrame(ChatFrame frame) {
-        openFrames.add(frame);
+    private void registerFrame(String peerIp, ChatFrame frame) {
+        framesByPeerIp.put(peerIp, frame);
 
         frame.addWindowListener(new WindowAdapter() {
-            @Override
-            public void windowClosed(WindowEvent e) {
-                openFrames.remove(frame);
+            @Override public void windowClosed(WindowEvent e) {
+                framesByPeerIp.remove(peerIp, frame);
             }
-
-            @Override
-            public void windowClosing(WindowEvent e) {
-                openFrames.remove(frame);
+            @Override public void windowClosing(WindowEvent e) {
+                framesByPeerIp.remove(peerIp, frame);
             }
         });
     }

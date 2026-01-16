@@ -1,219 +1,3 @@
-/*package chatsytem;
-
-import javax.swing.*;
-import java.awt.*;
-import java.awt.event.*;
-import java.io.*;
-import java.net.Socket;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-
-public class ChatFrame extends JFrame implements AutoCloseable {
-
-    private static final long serialVersionUID = 1L;
-
-    private static final DateTimeFormatter TS =
-            DateTimeFormatter.ofPattern("dd/MM HH:mm:ss");
-
-    private static String nowTime() {
-        return LocalDateTime.now().format(TS);
-    }
-
-    private final JTextArea textArea = new JTextArea();
-    private final JTextField textField = new JTextField();
-    private final JButton btnSend = new JButton("Send");
-
-    private final Socket sock;
-    private DataInputStream din;
-    private DataOutputStream dout;
-    private Thread receiverThread;
-
-    private volatile String me;
-    private volatile String other; // ✅ no longer final, can be discovered dynamically
-
-    public ChatFrame(String title, Socket sock, String me, String other) {
-        super(title);
-        this.sock = sock;
-        this.me = me;
-        this.other = other;
-
-        prepareFrame();
-        setupSocketAndStartReceiver();
-    }
-
-    private void setupSocketAndStartReceiver() {
-        try {
-            din = new DataInputStream(sock.getInputStream());
-            dout = new DataOutputStream(sock.getOutputStream());
-
-        } catch (IOException e) {
-            e.printStackTrace();
-            JOptionPane.showMessageDialog(this, "Erreur streams: " + e.getMessage());
-            dispose();
-            return;
-        }
-
-        // ✅ Start receiver
-        receiverThread = new Thread(() -> {
-            try {
-                while (!Thread.currentThread().isInterrupted()) {
-                    String message = din.readUTF(); // blocks
-                    onIncoming(message);
-                }
-            } catch (EOFException eof) {
-                appendSystem("Connexion fermée par l'autre côté.");
-            } catch (IOException e) {
-                appendSystem("Erreur réception: " + e.getMessage());
-            } finally {
-                closeQuietly();
-            }
-        }, "ReceiverThread-" + me);
-
-        receiverThread.setDaemon(true);
-        receiverThread.start();
-
-        // ✅ Handshake: announce my login
-        sendRaw("HELLO:" + me);
-    }
-    public void updateMyLogin(String newLogin) {
-        if (newLogin == null || newLogin.isBlank()) return;
-        this.me = newLogin.trim();
-
-        SwingUtilities.invokeLater(() -> {
-            String o = (other != null ? other : "Other");
-            setTitle("Chat: " + me + " <-> " + o);
-        });
-    }
-
-    private void prepareFrame() {
-        Container content = getContentPane();
-
-        textArea.setEditable(false);
-        JScrollPane scrollPane = new JScrollPane(textArea);
-
-        Box south = Box.createHorizontalBox();
-        south.add(textField);
-        south.add(btnSend);
-
-        content.add(scrollPane, BorderLayout.CENTER);
-        content.add(south, BorderLayout.SOUTH);
-
-        setBounds(100, 100, 360, 360);
-        setResizable(false);
-        setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
-
-        btnSend.addActionListener(new SendHandler());
-        textField.addActionListener(new SendHandler());
-
-        addWindowListener(new WindowAdapter() {
-            @Override public void windowClosing(WindowEvent e) {
-                sendQuitAndClose();
-            }
-        });
-    }
-
-    private void onIncoming(String message) {
-        if (message == null) return;
-
-        // ✅ Dynamic login discovery
-        if (message.startsWith("HELLO:")) {
-            String remote = message.substring("HELLO:".length()).trim();
-            if (!remote.isEmpty()) {
-                other = remote;
-                appendSystem("Connecté avec " + other);
-                SwingUtilities.invokeLater(() -> setTitle("Chat: " + me + " <-> " + other));
-            }
-            return;
-        }if (message.startsWith("RENAME:")) {
-            String newOther = message.substring("RENAME:".length()).trim();
-            if (!newOther.isEmpty()) {
-                this.other = newOther;
-                SwingUtilities.invokeLater(() -> setTitle("Chat: " + me + " <-> " + other));
-                appendSystem("L'autre a changé son login en: " + other);
-            }
-            return;
-        }
-
-        if ("quit".equalsIgnoreCase(message)) {
-            appendSystem((other != null ? other : "L'autre") + " a quitté.");
-            sendQuitAndClose();
-            return;
-        }
-
-        appendLine("[" +nowTime() + "] " + (other != null ? other : "Other") + ": " + message);
-    }
-
-    private void sendRaw(String message) {
-        try {
-            if (dout == null) return;
-            dout.writeUTF(message);
-            dout.flush();
-        } catch (IOException e) {
-            appendSystem("Erreur envoi: " + e.getMessage());
-            sendQuitAndClose();
-        }
-    }
-
-    private void sendQuitAndClose() {
-        try {
-            if (dout != null) {
-                dout.writeUTF("quit");
-                dout.flush();
-            }
-        } catch (IOException ignored) {
-        } finally {
-            closeQuietly();
-            if (receiverThread != null) receiverThread.interrupt();
-            dispose();
-        }
-    }
-    public void notifyMyLoginChanged(String newLogin) {
-        // met à jour mon état local
-        updateMyLogin(newLogin);
-
-        // informe le distant via TCP (important)
-        sendRaw("RENAME:" + newLogin);
-    }
-
-    private void closeQuietly() {
-        try { if (din != null) din.close(); } catch (IOException ignored) {}
-        try { if (dout != null) dout.close(); } catch (IOException ignored) {}
-        try { if (sock != null && !sock.isClosed()) sock.close(); } catch (IOException ignored) {}
-    }
-
-    private void appendLine(String line) {
-        SwingUtilities.invokeLater(() -> {
-            textArea.append(line + "\n");
-            textArea.setCaretPosition(textArea.getDocument().getLength());
-        });
-    }
-
-    private void appendSystem(String line) {
-        appendLine("[" +nowTime() + "] "+ line);
-    }
-
-    @Override
-    public void close() {
-        sendQuitAndClose();
-    }
-
-    class SendHandler implements ActionListener {
-        @Override public void actionPerformed(ActionEvent e) {
-            String message = textField.getText().trim();
-            if (message.isEmpty()) return;
-
-            appendLine("[" +nowTime() + "] "+ me + ": " + message);
-            textField.setText("");
-
-            sendRaw(message);
-
-            if ("quit".equalsIgnoreCase(message)) {
-                sendQuitAndClose();
-            }
-        }
-    }
-}*/
 package chatsytem;
 
 import javax.swing.*;
@@ -226,6 +10,7 @@ import java.io.DataOutputStream;
 import java.io.EOFException;
 import java.io.IOException;
 import java.net.Socket;
+import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
@@ -277,10 +62,9 @@ public class ChatFrame extends JFrame implements AutoCloseable {
         this.other = other;
         this.db = db;
 
-        // Messages container (vertical)
         messagesPanel.setLayout(new BoxLayout(messagesPanel, BoxLayout.Y_AXIS));
         messagesPanel.setBorder(new EmptyBorder(12, 12, 12, 12));
-        messagesPanel.setBackground(new Color(0xF2F3F5)); // fond clair style messenger
+        messagesPanel.setBackground(new Color(0xF2F3F5));
 
         scrollPane = new JScrollPane(messagesPanel);
         scrollPane.setBorder(BorderFactory.createEmptyBorder());
@@ -289,7 +73,7 @@ public class ChatFrame extends JFrame implements AutoCloseable {
         buildUI();
         setupSocketAndStartReceiver();
 
-        // ✅ Charger historique après init UI + socket
+        // Charger historique après init UI + socket
         loadHistoryFromDb();
     }
 
@@ -303,7 +87,6 @@ public class ChatFrame extends JFrame implements AutoCloseable {
         root.setBackground(new Color(0xF2F3F5));
         setContentPane(root);
 
-        // Header
         JPanel header = new JPanel(new BorderLayout());
         header.setBorder(new EmptyBorder(10, 12, 10, 12));
         header.setBackground(Color.WHITE);
@@ -316,7 +99,6 @@ public class ChatFrame extends JFrame implements AutoCloseable {
         root.add(header, BorderLayout.NORTH);
         root.add(scrollPane, BorderLayout.CENTER);
 
-        // Input bar
         JPanel inputBar = new JPanel(new BorderLayout(8, 0));
         inputBar.setBorder(new EmptyBorder(10, 12, 12, 12));
         inputBar.setBackground(new Color(0xF2F3F5));
@@ -338,18 +120,15 @@ public class ChatFrame extends JFrame implements AutoCloseable {
 
         root.add(inputBar, BorderLayout.SOUTH);
 
-        // Actions
         sendBtn.addActionListener(e -> onSend());
         input.addActionListener(e -> onSend());
 
-        // window close -> quit
         addWindowListener(new WindowAdapter() {
             @Override public void windowClosing(WindowEvent e) {
                 sendQuitAndClose();
             }
         });
 
-        // keep header label updated
         this.headerLabel = title;
         refreshHeaderTitle();
     }
@@ -365,14 +144,10 @@ public class ChatFrame extends JFrame implements AutoCloseable {
         addBubbleWithTime(text, sentByMe, time);
     }
 
-    // ✅ Pour l'historique : time est déjà la chaîne à afficher (HH:mm) ou on extrait depuis sent_at
     private void addBubbleWithTime(String text, boolean sentByMe, String timeOrSentAt) {
-
-        // si on reçoit un sent_at complet (yyyy-MM-dd HH:mm:ss), on affiche HH:mm
         String time = timeOrSentAt;
         if (timeOrSentAt != null && timeOrSentAt.length() >= 16) {
-            // "yyyy-MM-dd HH:mm:ss" => "HH:mm" à partir de l'index 11
-            time = timeOrSentAt.substring(11, 16);
+            time = timeOrSentAt.substring(11, 16); // HH:mm
         }
 
         JPanel row = new JPanel(new BorderLayout());
@@ -433,12 +208,11 @@ public class ChatFrame extends JFrame implements AutoCloseable {
                 while (!Thread.currentThread().isInterrupted()) {
                     String message = din.readUTF();
                     SwingUtilities.invokeLater(() -> onIncoming(message));
-
                 }
             } catch (EOFException eof) {
-                addSystemLine("Connexion fermée.");
+                SwingUtilities.invokeLater(() -> addSystemLine("Connexion fermée."));
             } catch (IOException e) {
-                addSystemLine("Erreur réception: " + e.getMessage());
+                SwingUtilities.invokeLater(() -> addSystemLine("Erreur réception: " + e.getMessage()));
             } finally {
                 closeQuietly();
             }
@@ -449,19 +223,13 @@ public class ChatFrame extends JFrame implements AutoCloseable {
 
         // handshake
         sendRaw("HELLO:" + me);
-
-        if (other != null) {
-            addSystemLine("Connecté avec " + other);
-        }
     }
 
-    // ✅ Chargement historique depuis la BDD
     private void loadHistoryFromDb() {
         if (db == null) return;
 
         try {
             java.util.List<String[]> hist = db.getMessages(myIpStr(), peerIpStr());
-
             for (String[] m : hist) {
                 String senderIP = m[0];
                 String contenu  = m[1];
@@ -504,13 +272,15 @@ public class ChatFrame extends JFrame implements AutoCloseable {
             return;
         }
 
-        // ✅ BDD: sauvegarder message reçu
+        // ✅ UNE SEULE insertion : message REÇU avec senderIP = peerIpStr()
         try {
             if (db != null) {
                 db.insertMessage(myIpStr(), peerIpStr(), peerIpStr(), message, nowDb());
             }
-        } catch (Exception e) {
-            addSystemLine("DB: insert recv failed: " + e.getMessage());
+        } catch (SQLException e) {
+            if (!e.getMessage().contains("UNIQUE constraint failed")) {
+                addSystemLine("DB: insert recv failed: " + e.getMessage());
+            }
         }
 
         addBubble(message, false);
@@ -521,22 +291,30 @@ public class ChatFrame extends JFrame implements AutoCloseable {
         if (msg.isEmpty()) return;
 
         input.setText("");
+
+        // UI
         addBubble(msg, true);
+
+        // Réseau
         sendRaw(msg);
 
-        // ✅ BDD: sauvegarder message envoyé
+        // ✅ UNE SEULE insertion : message ENVOYÉ avec senderIP = myIpStr()
         try {
             if (db != null) {
                 db.insertMessage(myIpStr(), peerIpStr(), myIpStr(), msg, nowDb());
             }
-        } catch (Exception e) {
-            addSystemLine("DB: insert send failed: " + e.getMessage());
+        } catch (SQLException e) {
+            if (!e.getMessage().contains("UNIQUE constraint failed")) {
+                addSystemLine("DB: insert send failed: " + e.getMessage());
+            }
         }
 
         if ("quit".equalsIgnoreCase(msg)) {
             sendQuitAndClose();
         }
     }
+
+
 
     private void sendRaw(String message) {
         try {
@@ -568,7 +346,6 @@ public class ChatFrame extends JFrame implements AutoCloseable {
         try { if (sock != null && !sock.isClosed()) sock.close(); } catch (IOException ignored) {}
     }
 
-    // appelé par ChatAPI quand TU changes ton login (header local)
     public void updateMyLogin(String newLogin) {
         if (newLogin == null || newLogin.isBlank()) return;
         me = newLogin.trim();
@@ -576,7 +353,6 @@ public class ChatFrame extends JFrame implements AutoCloseable {
         addSystemLine("Tu t'appelles maintenant: " + me);
     }
 
-    // appelé par ChatAPI quand TU changes ton login (et on prévient l'autre)
     public void notifyMyLoginChanged(String newLogin) {
         updateMyLogin(newLogin);
         sendRaw("RENAME:" + newLogin);
@@ -588,13 +364,12 @@ public class ChatFrame extends JFrame implements AutoCloseable {
     }
 
     // ---------- Components ----------
-    /** Bulle message (fond + wrap + heure) */
     private static class MessageBubble extends JPanel {
         MessageBubble(String text, String time, boolean sentByMe) {
             super(new BorderLayout());
             setOpaque(false);
 
-            Color bg = sentByMe ? new Color(0x1F2937) : Color.WHITE; // foncé vs clair
+            Color bg = sentByMe ? new Color(0x1F2937) : Color.WHITE;
             Color fg = sentByMe ? Color.WHITE : new Color(0x111927);
 
             BubblePanel bubble = new BubblePanel(bg, 16);
@@ -617,7 +392,6 @@ public class ChatFrame extends JFrame implements AutoCloseable {
             bubble.add(bottom, BorderLayout.SOUTH);
 
             bubble.setMaximumSize(new Dimension(100, Integer.MAX_VALUE));
-
             add(bubble, BorderLayout.CENTER);
         }
 
@@ -628,7 +402,6 @@ public class ChatFrame extends JFrame implements AutoCloseable {
         }
     }
 
-    /** Panel arrondi */
     private static class BubblePanel extends JPanel {
         private final Color bg;
         private final int radius;
@@ -655,7 +428,6 @@ public class ChatFrame extends JFrame implements AutoCloseable {
         }
     }
 
-    /** Bordure arrondie simple */
     private static class RoundedBorder implements javax.swing.border.Border {
         private final int radius;
         private final Color color;
