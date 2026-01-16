@@ -1,5 +1,4 @@
-
-package chatsytem;
+package chatsytem.UI;
 
 import javax.imageio.ImageIO;
 import javax.swing.*;
@@ -10,8 +9,10 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
+/**
+ * Fenêtre principale : liste des utilisateurs + infos utilisateur.
+ */
 public class MainView extends JFrame implements Runnable {
 
     public interface Observer {
@@ -25,6 +26,7 @@ public class MainView extends JFrame implements Runnable {
         observers.add(obs);
     }
 
+    // === UI Components ===
     private final JTextField textFieldUsername = new JTextField();
     private JButton buttonModify;
     private final JTextField textFieldResearch;
@@ -34,13 +36,18 @@ public class MainView extends JFrame implements Runnable {
     private JPanel westPanel2;
     private JPanel buttonPanel;
 
-    private final ImageIcon[] networkIcons;
-    private boolean iconsLoaded = true;
+    // === Icône verte :CONNECTÉE ===
+    private ImageIcon userIcon; // Une seule icône verte
+    private boolean iconLoaded = true;
 
     private String currentUsername;
 
-    public MainView(String title, String currentUsername) {
+    // === Palette UI ===
+    private static final Color BG_APP = new Color(245, 246, 248);
+    private static final int WEST_PANEL_WIDTH = 250;
+    private static final int USER_BUTTON_HEIGHT = 40;
 
+    public MainView(String title, String currentUsername) {
         setTitle(title);
         setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
         setSize(600, 500);
@@ -49,51 +56,76 @@ public class MainView extends JFrame implements Runnable {
 
         this.currentUsername = currentUsername;
 
-        // Load icons from resources (src/main/resources)
-        this.networkIcons = new ImageIcon[3];
+        // Chargement de l'icône verte
+        this.userIcon = loadUserIcon();
+
+        // Construction des panneaux
+        this.textFieldResearch = createSearchField();
+        this.westPanel1 = buildWestPanel1();
+        this.westPanel2 = buildWestPanel2();
+        this.westPanel = buildWestPanel();
+    }
+
+    /**
+     * Charge l'icône verte depuis resources.
+     */
+    private ImageIcon loadUserIcon() {
         try {
-            for (int i = 0; i < 3; i++) {
-                String path = "/network-icon" + (i + 1) + ".png";
-                URL url = getClass().getResource(path);
-                if (url == null) throw new IOException("Resource not found: " + path);
-
-                Image img = ImageIO.read(url);
-                this.networkIcons[i] = new ImageIcon(img.getScaledInstance(20, 20, Image.SCALE_SMOOTH));
+            URL url = getClass().getResource("/network-icon1.png");
+            if (url == null) {
+                throw new IOException("Resource not found: /network-icon1.png");
             }
+            Image img = ImageIO.read(url);
+            return new ImageIcon(img.getScaledInstance(20, 20, Image.SCALE_SMOOTH));
         } catch (IOException e) {
-            System.err.println("Error loading images: " + e.getMessage());
-            this.iconsLoaded = false;
+            System.err.println("⚠️ Error loading icon: " + e.getMessage());
+            iconLoaded = false;
+            return null;
         }
+    }
 
-        // West 1: research
-        textFieldResearch = new JTextField("Manual research");
-        textFieldResearch.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
-        textFieldResearch.setAlignmentX(Component.CENTER_ALIGNMENT);
-        textFieldResearch.setForeground(Color.GRAY);
-        textFieldResearch.addFocusListener(new FocusListener() {
+    /**
+     * Crée le champ de recherche manuelle avec placeholder.
+     */
+    private JTextField createSearchField() {
+        JTextField field = new JTextField("Manual research");
+        field.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        field.setAlignmentX(Component.CENTER_ALIGNMENT);
+        field.setForeground(Color.GRAY);
+        field.setName("textFieldResearch");
+
+        field.addFocusListener(new FocusListener() {
             @Override
             public void focusGained(FocusEvent e) {
-                if (textFieldResearch.getText().equals("Manual research")) {
-                    textFieldResearch.setText("");
-                    textFieldResearch.setForeground(Color.BLACK);
+                if ("Manual research".equals(field.getText())) {
+                    field.setText("");
+                    field.setForeground(Color.BLACK);
                 }
             }
 
             @Override
             public void focusLost(FocusEvent e) {
-                if (textFieldResearch.getText().isEmpty()) {
-                    textFieldResearch.setText("Manual research");
-                    textFieldResearch.setForeground(Color.GRAY);
+                if (field.getText().trim().isEmpty()) {
+                    field.setText("Manual research");
+                    field.setForeground(Color.GRAY);
                 }
             }
         });
 
+        return field;
+    }
+
+    /**
+     * Panneau OUEST haut : recherche + label "Online Users".
+     */
+    private JPanel buildWestPanel1() {
         JButton buttonSearch = new JButton("Research");
         buttonSearch.setFont(new Font("Arial", Font.PLAIN, 16));
         buttonSearch.setAlignmentX(Component.CENTER_ALIGNMENT);
+        buttonSearch.setName("buttonSearch");
         buttonSearch.addActionListener(e -> {
             String target = textFieldResearch.getText().trim();
-            if (!target.isEmpty() && !target.equals("Manual research")) {
+            if (!target.isEmpty() && !"Manual research".equals(target)) {
                 for (Observer obs : observers) {
                     obs.onInitiateConnection(target);
                 }
@@ -106,51 +138,70 @@ public class MainView extends JFrame implements Runnable {
         separator.setMaximumSize(new Dimension(150, 1));
 
         JLabel labelOnlineUsers = new JLabel("Online Users");
+        labelOnlineUsers.setFont(labelOnlineUsers.getFont().deriveFont(Font.BOLD, 13f));
         labelOnlineUsers.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        this.westPanel1 = new JPanel();
-        this.westPanel1.setLayout(new BoxLayout(this.westPanel1, BoxLayout.Y_AXIS));
-        this.westPanel1.add(textFieldResearch);
-        this.westPanel1.add(Box.createRigidArea(new Dimension(0, 10)));
-        this.westPanel1.add(buttonSearch);
-        this.westPanel1.add(Box.createRigidArea(new Dimension(0, 10)));
-        this.westPanel1.add(separator);
-        this.westPanel1.add(Box.createRigidArea(new Dimension(0, 10)));
-        this.westPanel1.add(labelOnlineUsers);
-        this.westPanel1.add(Box.createRigidArea(new Dimension(0, 10)));
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        panel.setBackground(BG_APP);
+        panel.add(textFieldResearch);
+        panel.add(Box.createRigidArea(new Dimension(0, 10)));
+        panel.add(buttonSearch);
+        panel.add(Box.createRigidArea(new Dimension(0, 10)));
+        panel.add(separator);
+        panel.add(Box.createRigidArea(new Dimension(0, 10)));
+        panel.add(labelOnlineUsers);
+        panel.add(Box.createRigidArea(new Dimension(0, 10)));
 
-        // West 2: list placeholder
-        this.buttonPanel = new JPanel();
-        this.buttonPanel.setLayout(new BoxLayout(buttonPanel, BoxLayout.Y_AXIS));
-        JLabel labelPleaseWait = new JLabel("Please wait...");
-        labelPleaseWait.setAlignmentX(Component.CENTER_ALIGNMENT);
-        this.buttonPanel.add(Box.createVerticalGlue());
-        this.buttonPanel.add(labelPleaseWait);
-        this.buttonPanel.add(Box.createVerticalGlue());
-
-        JScrollPane scrollPanel = new JScrollPane(this.buttonPanel);
-        scrollPanel.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
-
-        this.westPanel2 = new JPanel();
-        this.westPanel2.setLayout(new BoxLayout(this.westPanel2, BoxLayout.Y_AXIS));
-        this.westPanel2.add(scrollPanel);
-
-        // West build
-        this.westPanel = new JPanel();
-        this.westPanel.setLayout(new BoxLayout(this.westPanel, BoxLayout.Y_AXIS));
-        this.westPanel.setPreferredSize(new Dimension(250, this.getHeight()));
-        this.westPanel.setMaximumSize(new Dimension(250, this.getHeight()));
-        this.westPanel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
-        this.westPanel.add(this.westPanel1);
-        this.westPanel.add(this.westPanel2);
-
-        // Names for tests
-        this.textFieldResearch.setName("textFieldResearch");
-        buttonSearch.setName("buttonSearch");
+        return panel;
     }
 
-    private JPanel initUserInfoPanel() {
+    /**
+     * Panneau OUEST bas : liste scrollable des utilisateurs.
+     */
+    private JPanel buildWestPanel2() {
+        buttonPanel = new JPanel();
+        buttonPanel.setLayout(new BoxLayout(buttonPanel, BoxLayout.Y_AXIS));
+        buttonPanel.setBackground(BG_APP);
 
+        JLabel labelPleaseWait = new JLabel("Please wait...");
+        labelPleaseWait.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        buttonPanel.add(Box.createVerticalGlue());
+        buttonPanel.add(labelPleaseWait);
+        buttonPanel.add(Box.createVerticalGlue());
+
+        JScrollPane scrollPane = new JScrollPane(buttonPanel);
+        scrollPane.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
+        scrollPane.setBorder(BorderFactory.createEmptyBorder());
+        scrollPane.getVerticalScrollBar().setUnitIncrement(16);
+
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBackground(BG_APP);
+        panel.add(scrollPane);
+
+        return panel;
+    }
+
+    /**
+     * Panneau OUEST complet (haut + bas).
+     */
+    private JPanel buildWestPanel() {
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        panel.setPreferredSize(new Dimension(WEST_PANEL_WIDTH, getHeight()));
+        panel.setMaximumSize(new Dimension(WEST_PANEL_WIDTH, getHeight()));
+        panel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+        panel.setBackground(BG_APP);
+        panel.add(westPanel1);
+        panel.add(westPanel2);
+        return panel;
+    }
+
+    /**
+     * Panneau CENTRAL : infos utilisateur + bouton changement pseudo.
+     */
+    private JPanel initUserInfoPanel() {
         JLabel labelUsername = new JLabel("Username:");
 
         textFieldUsername.setMaximumSize(new Dimension(200, 40));
@@ -162,7 +213,7 @@ public class MainView extends JFrame implements Runnable {
         buttonModify.addActionListener(e -> {
             String oldPseudo = this.currentUsername;
 
-            if (buttonModify.getText().equals("Change username")) {
+            if ("Change username".equals(buttonModify.getText())) {
                 textFieldUsername.setEditable(true);
                 buttonModify.setText("Save");
             } else {
@@ -202,39 +253,35 @@ public class MainView extends JFrame implements Runnable {
     }
 
     /**
-     * Refresh users list from a simple List<String>.
-     * busyUsers can be null if you don't manage busy state.
+     * Rafraîchit la liste des utilisateurs.
+     * Note : busyUsers n'est plus utilisé (on garde juste pour compatibilité).
      */
-
     public void refreshUserList(List<String> usernames, String currentUsername, List<String> busyUsers) {
-
         SwingUtilities.invokeLater(() -> {
-
             westPanel2.removeAll();
 
             buttonPanel = new JPanel();
             buttonPanel.setLayout(new BoxLayout(buttonPanel, BoxLayout.Y_AXIS));
+            buttonPanel.setBackground(BG_APP);
 
             int connectedUsersNumber = 0;
 
             for (String pseudo : usernames) {
-
-                if (pseudo == null) continue;
-                if (pseudo.equals(currentUsername)) continue;
+                if (pseudo == null || pseudo.equals(currentUsername)) continue;
 
                 JButton buttonUser;
-                if (iconsLoaded) {
-                    int r = new Random().nextInt(10);
-                    if (r <= 6) buttonUser = new JButton(pseudo, networkIcons[0]);
-                    else if (r <= 8) buttonUser = new JButton(pseudo, networkIcons[1]);
-                    else buttonUser = new JButton(pseudo, networkIcons[2]);
+                if (iconLoaded && userIcon != null) {
+                    buttonUser = new JButton(pseudo, userIcon);
                 } else {
                     buttonUser = new JButton(pseudo);
                 }
 
                 buttonUser.setName("buttonUserConnected" + connectedUsersNumber);
                 buttonUser.setHorizontalAlignment(SwingConstants.LEFT);
-                buttonUser.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+                buttonUser.setMaximumSize(new Dimension(Integer.MAX_VALUE, USER_BUTTON_HEIGHT));
+                buttonUser.setBackground(BG_APP);
+                buttonUser.setFocusPainted(false);
+                buttonUser.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
                 buttonUser.addActionListener(e -> {
                     buttonUser.setEnabled(false);
@@ -260,11 +307,12 @@ public class MainView extends JFrame implements Runnable {
                 buttonPanel.add(Box.createVerticalGlue());
             }
 
-            JScrollPane scrollPanel = new JScrollPane(buttonPanel);
-            scrollPanel.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
+            JScrollPane scrollPane = new JScrollPane(buttonPanel);
+            scrollPane.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
+            scrollPane.setBorder(BorderFactory.createEmptyBorder());
+            scrollPane.getVerticalScrollBar().setUnitIncrement(16);
 
-            westPanel2.add(scrollPanel);
-
+            westPanel2.add(scrollPane);
             westPanel2.revalidate();
             westPanel2.repaint();
         });
@@ -293,5 +341,3 @@ public class MainView extends JFrame implements Runnable {
         revalidate();
     }
 }
-
-

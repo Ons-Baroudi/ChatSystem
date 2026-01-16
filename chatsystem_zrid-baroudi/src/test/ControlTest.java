@@ -2,7 +2,7 @@
 
 /*package test;
 
-import chatsytem.Control;
+import chatsytem.Controller.Control;
 import org.junit.Test;
 
 import static org.junit.Assert.*;

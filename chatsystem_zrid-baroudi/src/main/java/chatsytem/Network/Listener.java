@@ -1,5 +1,5 @@
 // not used yet but will be once we refactor UDPListener and TCPListener
-package chatsytem;
+package chatsytem.Network;
 
 import java.io.IOException;
 import java.net.*;

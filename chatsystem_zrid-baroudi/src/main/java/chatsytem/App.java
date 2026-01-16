@@ -1,134 +1,77 @@
 package chatsytem;
 
-public class App {
+import chatsytem.Controller.ChatSystemController;
 
+/**
+ * Point d'entrée (launcher) de l'application ChatSystem.
+ *
+ * Responsabilités :
+ * - Lire les arguments de la ligne de commande (optionnellement le port TCP)
+ * - Appliquer une valeur par défaut si l'argument est absent ou invalide
+ * - Démarrer le contrôleur principal {@link ChatSystemController}
+ *
+ * Choix de conception (static / final) :
+ * - {@code main} est {@code static} car la JVM appelle cette méthode sans créer d'instance de {@code App}.
+ * - Les constantes (ex: port par défaut) sont idéalement en {@code static final} :
+ *   elles appartiennent à la classe (pas à une instance) et ne doivent jamais changer.
+ */
+public final class App {
+
+  /**
+   * Port TCP par défaut.
+   *
+   * Choix: {@code static final} car c'est une constante globale immuable
+   * utilisée au démarrage, partagée par toutes les exécutions de {@code main}.
+   */
+  private static final int DEFAULT_TCP_PORT = 5002;
+
+  /**
+   * Démarre l'application.
+   *
+   * Attendu :
+   * - args[0] (optionnel) : port TCP sur lequel le serveur local écoutera
+   *
+   * Stratégie de validation :
+   * - si l'argument est absent : utilisation du port par défaut
+   * - si l'argument n'est pas un entier : fallback sur le port par défaut
+   *
+   * Choix: {@code static} car point d'entrée standard Java.
+   *
+   * @param args arguments de la ligne de commande
+   */
   public static void main(String[] args) {
-    int TCP_PORT = 5002;
-    if (args.length >= 1) {
-      try { TCP_PORT = Integer.parseInt(args[0]); }
-      catch (NumberFormatException e) {
-        System.out.println("Invalid TCP port, using default 5002");
-      }
-    }
+    int tcpPort = parseTcpPortOrDefault(args, DEFAULT_TCP_PORT);
+    new ChatSystemController(tcpPort).start();
+  }
 
-    new ChatSystemController(TCP_PORT).start();
+  /**
+   * Extrait le port TCP depuis les arguments, sinon retourne une valeur par défaut.
+   *
+   * Choix: {@code static} car c'est une fonction utilitaire pure (ne dépend pas
+   * d'un état d'instance de {@code App}).
+   *
+   * @param args arguments CLI
+   * @param defaultPort port par défaut si args est vide ou invalide
+   * @return un port TCP valide (ou le port par défaut)
+   */
+  private static int parseTcpPortOrDefault(String[] args, int defaultPort) {
+    if (args == null || args.length < 1) return defaultPort;
+
+    try {
+      return Integer.parseInt(args[0]);
+    } catch (NumberFormatException e) {
+      System.out.println("Invalid TCP port, using default " + defaultPort);
+      return defaultPort;
+    }
+  }
+
+  /**
+   * Constructeur privé pour empêcher l'instanciation.
+   *
+   * Choix: la classe {@code App} sert uniquement de launcher (que des éléments {@code static}),
+   * donc créer des instances n'a pas de sens.
+   */
+  private App() {
   }
 }
 
-
-
-/*package chatsytem;
-
-import java.net.InetAddress;
-import java.util.Scanner;
-
-public class App {
-
-  // Ports cohérents
-  private static final int UDP_PORT = 4450;
-  //private static final int TCP_PORT = 5000;
-  public static void main(String[] args) throws Exception {
-
-    int TCP_PORT= 5002;
-    if(args.length >= 1) {
-      try {
-        TCP_PORT= Integer.parseInt(args[0]);
-      } catch (NumberFormatException e) {
-        System.out.println("Invalid TCP port . using default 5002");
-      }
-    }
-
-
-    Scanner sca = new Scanner(System.in);
-    Control ctrl = new Control();
-    BroadcastSender sender = new BroadcastSender();
-
-    String login;
-
-    // 1) Choix login local
-    while (true) {
-      System.out.println("Enter your chosen Login please: ");
-      login = sca.nextLine().trim();
-      boolean done = ctrl.create_login(login, NetworkUtils.getRealLocalIP());
-      if (done) break;
-    }
-
-    // 2) UDP listener
-    UDPListenerThread listener = new UDPListenerThread(login,TCP_PORT);
-    Thread listenerThread = new Thread(listener);
-    listenerThread.setDaemon(true);
-    listenerThread.start();
-    System.out.println("UDP listener started on port " + UDP_PORT);
-
-    ChatAPI chatApi = new ChatAPI(login);
-    // serveur TCP
-    TCPServer tcpServer = new TCPServer(TCP_PORT, chatApi); // => adapte ton constructeur, sinon voir note plus bas
-    Thread tcpThread = new Thread(() -> {
-      try {
-        tcpServer.startListening();
-      } catch (Exception e) {
-        System.err.println("TCP server stopped: " + e.getMessage());
-      }
-    });
-    tcpThread.setDaemon(true);
-    tcpThread.start();
-    System.out.println("TCP server started (incoming chats) on port " + TCP_PORT);
-
-    // 4) Broadcast JOIN
-    sender.sendJoin(login, NetworkUtils.getRealLocalIP(),TCP_PORT);
-
-    // 5) Help commands
-    System.out.println("\ncommandes to use in this session:");
-    System.out.println("r <newLogin>           -> rename your login");
-    System.out.println("s                      -> show connected users");
-    System.out.println("m <login>              -> open a private TCP chat window");
-    System.out.println("l                      -> leave the chat (everyone will be notified)");
-    //System.out.println("h                     -> meme en cas de deconnexion voir historique");
-    
-    boolean running = true;
-    while (running) {
-      System.out.print("> ");
-      String line = sca.nextLine().trim();
-
-      if (line.startsWith("r ")) {
-        String newLogin = line.substring(2).trim();
-
-        boolean updated = ctrl.update_login(login, newLogin, NetworkUtils.getRealLocalIP());
-        if (updated) {
-          sender.sendRename(login, newLogin);
-          login = newLogin;
-          System.out.println("Login renamed locally to: " + login);
-        }
-
-      } else if (line.equals("s")) {
-        ContactList.getInstance().showUsersLogins();
-
-      } else if (line.equals("l")) {
-        ctrl.disconnect(login);
-        sender.sendLeave(login);
-        running = false;
-
-      }else if (line.startsWith("m")) {
-        String[] parts = line.split(" ", 2);
-        if (parts.length < 2) {
-          System.out.println("Usage: m <login>");
-          continue;
-        }
-        String target = parts[1].trim();
-
-        try {
-          chatApi.openChatWith(target);
-        } catch (Exception e) {
-          System.err.println("Open chat failed: " + e.getMessage());
-        }
-      }
-      else {
-        System.out.println("Unknown command");
-      }
-    }
-
-    System.out.println("closed session, bye");
-    sca.close();
-  }
-}
-*/
