@@ -13,9 +13,10 @@ import java.net.UnknownHostException;
  * - Taille du login entre MIN_SIZE_LOGIN et MAX_SIZE_LOGIN
  * - Unicité du login (pas déjà pris dans ContactList)
  *
- * Remarques :
- * - Cette classe écrit encore des messages sur la console (comme ton code original).
- * - J'ai ajouté des garde-fous (null/trim) pour éviter les NPE et les logins vides "  ".
+ * Remarque :
+ * - Cette classe écrit encore des messages sur la console malgré le recours à des tests unitaires car nous trouvons que cela rend
+ * les tests au niveau du terminal plus facile à vérifier
+ * partie de notre code que l'ont voudrait souligner: utilisation de garde fous (null/trim) pour éviter les NPE (non person entity) et les logins vides "  ".
  */
 public class Control {
 
@@ -74,7 +75,7 @@ public class Control {
             System.out.println("Please choose another login, the login: " + login + " is already taken!\n");
             return false;
         } else {
-            System.out.println("Welcome " + login + " ! Login is available :)\n");
+            System.out.println("Login " + login + " is available :)\n");
             return true;
         }
     }
@@ -98,18 +99,15 @@ public class Control {
      * Crée/enregistre un login (si valide) dans ContactList.
      *
      * @param login login souhaité
-     * @param userIPadress IP de l'utilisateur
+     * @param userIPaddress IP de l'utilisateur
      * @return true si l'utilisateur a été enregistré, sinon false
      */
-    public boolean create_login(String login, InetAddress userIPadress) {
-        if (userIPadress == null) return false;
+    public boolean create_login(String login, InetAddress userIPaddress) {
+        if (userIPaddress == null) return false;
 
         if (is_valid(login)) {
             String normalized = login.trim();
-
-            // NOTE: garde le nom addnewUser pour matcher ton ContactList actuel.
-            // Si tu as renommé en addNewUser, remplace la ligne ci-dessous.
-            ContactList.getInstance().addnewUser(new User(normalized, userIPadress));
+            ContactList.getInstance().addnewUser(new User(normalized, userIPaddress));
 
             return true;
         }
@@ -117,12 +115,8 @@ public class Control {
     }
 
     /**
-     * Met à jour (rename) un login existant.
-     *
-     * Important : dans ton code original, update_login appelle is_valid(newLogin),
-     * ce qui refuse si le newLogin est déjà pris (normal), mais refuse aussi si
-     * newLogin == lastLogin (cas no-op). Ici on autorise le no-op.
-     *
+     * Mise à jour (rename) d'un login existant.
+
      * @param lastLogin ancien login
      * @param newLogin nouveau login
      * @param userIPaddress IP de l'utilisateur (non utilisé ici, conservé pour compatibilité)
