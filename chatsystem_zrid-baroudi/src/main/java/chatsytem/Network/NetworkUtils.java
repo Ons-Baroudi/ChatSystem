@@ -7,13 +7,13 @@ import java.net.SocketException;
 import java.util.Enumeration;
 
 /**
- * Utilitaires réseau (helpers statiques).
+ * Utilitaires réseau (helper statique)
  *
- * Pourquoi une classe utilitaire ?
- * - Aucun état à stocker : on expose des méthodes réutilisables.
- * - Méthode {@code static} : pas besoin d'instancier {@code NetworkUtils}.
+ * On utilise une classe utilitaire comme ça:
+ * - Nous n'avons aucun état à stocker : on expose des méthodes réutilisables
+ * - On a des méthodes statique donc plus besoin d'instancier la classe
  *
- * Cette classe aide notamment à déterminer l'adresse IP locale "réelle"
+ * Cette classe permet de déterminer l'adresse IP locale "réelle"
  * (c.-à-d. non-loopback) de la machine, utile pour l'affichage, la découverte
  * sur le réseau, ou l'initialisation de services.
  */
@@ -22,16 +22,11 @@ public class NetworkUtils {
     /**
      * Renvoie une adresse IPv4 locale "utilisable" (non loopback) si possible.
      *
-     * Logique :
-     * - Parcourt les interfaces réseau disponibles.
-     * - Ignore les interfaces down (pas actives) et loopback.
-     * - Dans chaque interface, choisit la première adresse IPv4 trouvée.
+     * Les différentes étapes suivies sont:
+     * - Parcourir des interfaces réseau disponibles.
+     * - Ignorer les interfaces down (pas actives) et loopback.
+     * - Choisir la première adresse IPv4 trouvée dans chaque interface.
      *
-     *  à connaître :
-     * - Si plusieurs interfaces sont actives (Wi-Fi + Ethernet + VPN), cette méthode
-     *   renvoie la première IPv4 rencontrée (ce n'est pas forcément "la bonne" selon le cas).
-     * - Ignore volontairement IPv6.
-     * - Sur certaines machines, l'ordre des interfaces peut varier.
      *
      * @return InetAddress IPv4 non-loopback si trouvée, sinon l'adresse loopback en fallback
      * @throws SocketException si l'énumération des interfaces échoue
