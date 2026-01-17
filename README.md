@@ -188,14 +188,18 @@ sqlite3 chatSystem.db
 ```
 * Inside the SQLite console:
 ```bash
-.tables
-schema
-User.
- schema.Conversation
- schema.Messages: 
-  SELECT * FROM User;
-  SELECT * FROM Conversation;
-  SELECT * FROM Messages;.exit
+.tables;
+
+.schema User;
+.schema Conversation;
+.schema Messages;
+
+SELECT * FROM User;
+SELECT * FROM Conversation;
+SELECT * FROM Messages;
+
+.exit
+
   ```
 
 ## After First Login
@@ -269,7 +273,7 @@ après->  Login: Ons
 ### Terminal 2 - Second User (Different Machine):
 
 ```bash
-ssh yourlogin@gei-machine-XX
+ssh -X yourlogin@gei-machine-XX
 cd chatsystem_zrid-baroudi
 mvn clean compile
 mvn exec:java -Dexec.mainClass="App"
@@ -304,7 +308,7 @@ mvn exec:java -Dexec.mainClass="App"
 * Type message and send
 * Messages saved in database
 ### Closing a Chat
-* Click ❌ button on the chat window
+* Click X button on the chat window
 * TCP socket closes, chat window disappears
 ### Renaming (If Implemented)
 * Broadcast: RENAME old_name new_name on UDP 5000
@@ -355,11 +359,10 @@ Special care has been taken to properly close the application:
 - local state is cleaned.
 This avoids ghost users, dangling connections, and network inconsistencies.
 
-## Message from the Group to the correctors: 
-Thank you for taking the time to explore this project and  we hope you appreciate it.
-
-
-
 ### Application Exit
 * Close main window
 * Cleanup sequence initiated
+  
+## Message from the Group to the correctors: 
+Thank you for taking the time to explore this project and  we hope you appreciate it.
+
