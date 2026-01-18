@@ -12,7 +12,7 @@ import java.util.Locale;
 
 /**
  * First window: asks for username.
- * Style: minimal & elegant (dark primary button + clean spacing).
+
  */
 public class ViewGetLogin extends JFrame {
 
@@ -26,26 +26,22 @@ public class ViewGetLogin extends JFrame {
         if (obs != null) observers.add(obs);
     }
 
-    // UI
     private final JTextField textFieldUsername = new JTextField(18);
     private final JButton buttonSend = new JButton("Continue");
     private final JLabel labelHint = new JLabel("Choose a short, unique username.");
     private final JLabel labelDateTime = new JLabel(getCurrentDate(), SwingConstants.CENTER);
 
-    // Palette (sobre)
     private static final Color BG = new Color(245, 246, 248);
     private static final Color CARD_BG = Color.WHITE;
     private static final Color BORDER = new Color(228, 231, 236);
     private static final Color TEXT_MUTED = new Color(120, 125, 132);
 
-    // Bouton principal (plus foncé / visible)
     private static final Color PRIMARY = new Color(36, 52, 89);        // bleu/gris foncé
     private static final Color PRIMARY_HOVER = new Color(30, 44, 75);  // un peu plus foncé
 
     public ViewGetLogin(String title) {
         super(title);
 
-        // Look & Feel natif (garde un rendu clean selon l'OS)
         try {
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
         } catch (Exception ignored) {}
@@ -53,7 +49,6 @@ public class ViewGetLogin extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setResizable(false);
 
-        // Names (tests)
         buttonSend.setName("buttonSend");
         textFieldUsername.setName("textFieldUsername");
 
@@ -70,13 +65,13 @@ public class ViewGetLogin extends JFrame {
         root.setBackground(BG);
         setContentPane(root);
 
-        // ---------- Title ----------
+
         JLabel labelWelcome = new JLabel("Welcome", SwingConstants.CENTER);
         labelWelcome.setBorder(BorderFactory.createEmptyBorder(16, 16, 10, 16));
         labelWelcome.setFont(labelWelcome.getFont().deriveFont(Font.BOLD, 18f));
         root.add(labelWelcome, BorderLayout.NORTH);
 
-        // ---------- Card ----------
+
         JPanel card = new JPanel(new GridBagLayout());
         card.setBackground(CARD_BG);
         card.setBorder(BorderFactory.createCompoundBorder(
@@ -143,15 +138,13 @@ public class ViewGetLogin extends JFrame {
 
         root.add(centerWrapper, BorderLayout.CENTER);
 
-        // ---------- Footer ----------
         labelDateTime.setBorder(BorderFactory.createEmptyBorder(8, 16, 14, 16));
         labelDateTime.setFont(labelDateTime.getFont().deriveFont(Font.PLAIN, 11f));
         labelDateTime.setForeground(new Color(140, 145, 152));
         root.add(labelDateTime, BorderLayout.SOUTH);
 
-        // Actions
         buttonSend.addActionListener(e -> submitLogin());
-        getRootPane().setDefaultButton(buttonSend); // Enter => Continue
+        getRootPane().setDefaultButton(buttonSend);
 
         textFieldUsername.getDocument().addDocumentListener(new DocumentListener() {
             @Override public void insertUpdate(DocumentEvent e) { refreshSendState(); }
@@ -170,7 +163,6 @@ public class ViewGetLogin extends JFrame {
         btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         btn.setBorder(BorderFactory.createEmptyBorder(10, 14, 10, 14));
 
-        // léger hover (sans “trop”)
         btn.addChangeListener(e -> {
             ButtonModel m = btn.getModel();
             if (!m.isEnabled()) {
@@ -210,7 +202,7 @@ public class ViewGetLogin extends JFrame {
     }
 
     /**
-     * Bordure arrondie fine (sans lib externe).
+     * Bordure arrondie fine
      */
     private static final class RoundedLineBorder extends javax.swing.border.AbstractBorder {
         private final Color color;

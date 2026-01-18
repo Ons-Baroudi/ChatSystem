@@ -20,17 +20,7 @@ import java.util.List;
 /**
  * Fenêtre Swing d'une conversation 1-to-1.
  *
- * Objectifs :
- * - UI minimaliste (bubbles + barre d'input)
- * - Même protocole réseau qu'avant : HELLO, RENAME, messages, quit
- * - Même stockage BDD : une insertion côté envoi + une insertion côté réception
- * - Ne pas "casser" ta frame : mêmes champs/méthodes publiques, mêmes comportements.
- *
- * Notes d'optimisation :
- * - Centralisation des couleurs/marges (look cohérent)
- * - Une seule méthode de "scroll to bottom"
- * - UI update toujours sur l'EDT (SwingUtilities.invokeLater)
- * - Code mieux séparé : UI / Réseau / DB / Helpers
+
  */
 public class ChatFrame extends JFrame implements AutoCloseable {
 
@@ -40,13 +30,9 @@ public class ChatFrame extends JFrame implements AutoCloseable {
     // Constantes (UI + format dates)
     // =========================
 
-    /** Affichage dans les bulles (heure courte). */
     private static final DateTimeFormatter TS = DateTimeFormatter.ofPattern("HH:mm");
-
-    /** Stockage DB (triable). */
     private static final DateTimeFormatter DB_TS = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-    // Thème minimaliste (couleurs sobres)
     private static final Color BG_APP     = new Color(0xF2F3F5);
     private static final Color BG_HEADER  = Color.WHITE;
     private static final Color FG_MUTED   = new Color(0x6B7280);
@@ -67,17 +53,12 @@ public class ChatFrame extends JFrame implements AutoCloseable {
     // Réseau
     // =========================
 
-    /** Socket TCP de la conversation (déjà connectée). */
     private final Socket sock;
 
-    /** Streams : ouverts une fois et réutilisés tant que la conversation vit. */
     private DataInputStream din;
     private DataOutputStream dout;
 
-    /** Thread de réception (daemon). */
     private Thread receiverThread;
-
-    /** Pseudo local / distant (volatile: lu/écrit depuis EDT + thread réseau). */
     private volatile String me;
     private volatile String other;
 
@@ -85,7 +66,6 @@ public class ChatFrame extends JFrame implements AutoCloseable {
     // DB
     // =========================
 
-    /** Accès DB (peut être null si pas d'historique). */
     private final DBrequetes db;
 
     // =========================
@@ -98,7 +78,6 @@ public class ChatFrame extends JFrame implements AutoCloseable {
     private final JTextField input = new JTextField();
     private final JButton sendBtn = new JButton("Send");
 
-    /** Label de header (mis à jour lors d'un HELLO/RENAME). */
     private JLabel headerLabel;
 
     // =========================
@@ -113,20 +92,16 @@ public class ChatFrame extends JFrame implements AutoCloseable {
         this.other = other;
         this.db = db;
 
-        // Messages container
         messagesPanel.setLayout(new BoxLayout(messagesPanel, BoxLayout.Y_AXIS));
         messagesPanel.setBorder(new EmptyBorder(12, 12, 12, 12));
         messagesPanel.setBackground(BG_APP);
 
-        // Scroll
         scrollPane = new JScrollPane(messagesPanel);
         scrollPane.setBorder(BorderFactory.createEmptyBorder());
         scrollPane.getVerticalScrollBar().setUnitIncrement(16);
 
         buildUI();
         setupSocketAndStartReceiver();
-
-        // Historique après UI+socket (comme ton code)
         loadHistoryFromDb();
     }
 
@@ -202,7 +177,7 @@ public class ChatFrame extends JFrame implements AutoCloseable {
                 new EmptyBorder(10, 12, 10, 12)
         ));
 
-        // Bouton accent
+
         sendBtn.setFocusPainted(false);
         sendBtn.setOpaque(true);
         sendBtn.setBackground(ACCENT);
@@ -341,7 +316,7 @@ public class ChatFrame extends JFrame implements AutoCloseable {
 
     /**
      * Envoie "quit" puis ferme proprement (streams + socket + thread + dispose).
-     * Important : garde le même comportement que ton original.
+
      */
     private void sendQuitAndClose() {
         try {
@@ -370,7 +345,6 @@ public class ChatFrame extends JFrame implements AutoCloseable {
 
     /**
      * Charge l'historique depuis la DB (si disponible) et le rejoue dans l'UI.
-     * Conserve ton format :
      * - m[0] = senderIP
      * - m[1] = contenu
      * - m[2] = sentAt

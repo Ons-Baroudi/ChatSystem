@@ -26,7 +26,6 @@ public class MainView extends JFrame implements Runnable {
         observers.add(obs);
     }
 
-    // === UI Components ===
     private final JTextField textFieldUsername = new JTextField();
     private JButton buttonModify;
     private final JTextField textFieldResearch;
@@ -36,13 +35,12 @@ public class MainView extends JFrame implements Runnable {
     private JPanel westPanel2;
     private JPanel buttonPanel;
 
-    // === Icône verte :CONNECTÉE ===
-    private ImageIcon userIcon; // Une seule icône verte
+    // === Icône verte = CONNECTÉE ===
+    private ImageIcon userIcon;
     private boolean iconLoaded = true;
 
     private String currentUsername;
 
-    // === Palette UI ===
     private static final Color BG_APP = new Color(245, 246, 248);
     private static final int WEST_PANEL_WIDTH = 250;
     private static final int USER_BUTTON_HEIGHT = 40;
@@ -55,11 +53,7 @@ public class MainView extends JFrame implements Runnable {
         setResizable(false);
 
         this.currentUsername = currentUsername;
-
-        // Chargement de l'icône verte
         this.userIcon = loadUserIcon();
-
-        // Construction des panneaux
         this.textFieldResearch = createSearchField();
         this.westPanel1 = buildWestPanel1();
         this.westPanel2 = buildWestPanel2();
@@ -67,7 +61,7 @@ public class MainView extends JFrame implements Runnable {
     }
 
     /**
-     * Charge l'icône verte depuis resources.
+     * Charge l'icône verte depuis resources. Pour indiquer que l'utilisateur est connecté.
      */
     private ImageIcon loadUserIcon() {
         try {
@@ -85,7 +79,8 @@ public class MainView extends JFrame implements Runnable {
     }
 
     /**
-     * Crée le champ de recherche manuelle avec placeholder.
+     * Crée le champ de recherche manuelle avec placeholder
+     * IMPORTANT: Rentrez un login complet (pas une lettre ou deux lettres)
      */
     private JTextField createSearchField() {
         JTextField field = new JTextField("Manual research");

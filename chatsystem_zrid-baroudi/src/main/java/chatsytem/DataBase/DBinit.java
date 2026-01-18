@@ -48,14 +48,7 @@ public class DBinit {
      * Clé = nom logique, valeur = requête SQL.
      */
     private final Map<String, String> tableSql = new LinkedHashMap<>();
-
-    /**
-     * SQL de création des index, dans un ordre déterministe.
-     * Clé = nom logique, valeur = requête SQL.
-     */
     private final Map<String, String> indexSql = new LinkedHashMap<>();
-
-    /** Liste de listeners observant le résultat de l'initialisation DB. */
     private final List<ModelListener> listeners = new ArrayList<>();
 
     /**
@@ -67,14 +60,12 @@ public class DBinit {
      */
     public DBinit() {
 
-        // 1) USERS
         tableSql.put("User",
                 "CREATE TABLE IF NOT EXISTS \"User\" (" +
                         "ip TEXT PRIMARY KEY NOT NULL, " +
                         "login TEXT " +
                         ")");
 
-        // 2) CONVERSATIONS
         tableSql.put("Conversations",
                 "CREATE TABLE IF NOT EXISTS \"Conversations\" (" +
                         "conversationID INTEGER PRIMARY KEY AUTOINCREMENT, " +
@@ -84,7 +75,6 @@ public class DBinit {
                         "UNIQUE(ip1, ip2)" +
                         ")");
 
-        // 3) MESSAGES
         tableSql.put("Messages",
                 "CREATE TABLE IF NOT EXISTS \"Messages\" (" +
                         "msg_id INTEGER PRIMARY KEY AUTOINCREMENT, " +
@@ -94,8 +84,6 @@ public class DBinit {
                         "sent_at DATETIME NOT NULL, " +
                         "UNIQUE(conversationID, senderIP, contenu, sent_at)" +
                         ")");
-
-        // INDEX (après tables)
         indexSql.put("idx_messages_conv_time",
                 "CREATE INDEX IF NOT EXISTS idx_messages_conv_time " +
                         "ON \"Messages\"(conversationID, sent_at)");
@@ -117,14 +105,10 @@ public class DBinit {
         boolean dbExists = dbFile.exists();
 
         try {
-            // Charge le driver JDBC SQLite
             Class.forName("org.sqlite.JDBC");
-
-            // Ouvre la connexion et exécute les requêtes de setup
             try (Connection c = DriverManager.getConnection("jdbc:sqlite:" + path);
                  Statement stmt = c.createStatement()) {
 
-                // Auto-commit : chaque statement est validé immédiatement
                 c.setAutoCommit(true);
 
                 // 1) Créer toutes les TABLES (safe même si elles existent déjà)
@@ -146,7 +130,6 @@ public class DBinit {
             }
 
         } catch (Exception e) {
-            // Erreur d'init DB : on notifie puis on quitte (comportement conservé)
             notifyListeners(new ModelResponse(false, e.getMessage()));
             System.exit(0);
         }

@@ -30,7 +30,6 @@ public class UDPListener {
 
         DatagramPacket packet = new DatagramPacket(data, data.length, destination, PORT);
 
-        // Socket éphémère : ouverture/envoi/fermeture automatique
         try (DatagramSocket socket = new DatagramSocket()) {
             socket.send(packet);
         }

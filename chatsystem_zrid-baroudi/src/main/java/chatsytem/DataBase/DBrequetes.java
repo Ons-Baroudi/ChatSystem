@@ -24,7 +24,6 @@ import java.util.List;
  */
 public class DBrequetes {
 
-    /** Chemin vers le fichier SQLite. */
     private final String dbPath;
 
     /**

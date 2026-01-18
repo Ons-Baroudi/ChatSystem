@@ -117,7 +117,7 @@ public class ChatSystemController implements ModelListener {
 
     /**
      * Initialise la DB (singleton DBinit + DBrequetes) et ouvre la connexion SQLite.
-     * Peut également afficher les tables (debug).
+
      */
     private void initDatabase() {
         db = DBinit.getInstance();
@@ -161,32 +161,39 @@ public class ChatSystemController implements ModelListener {
             return;
         }
 
+
+        if (chosen.length() < 3) {
+            loginView.displayErrorPopup("Login is too short. Minimum is 3 characters.");
+            return;
+        }
+        if (chosen.length() > 16) {
+            loginView.displayErrorPopup("Login is too long. Maximum is 16 characters.");
+            return;
+        }
+
         try {
             InetAddress myIp = NetworkUtils.getRealLocalIP();
 
             boolean ok = ctrl.create_login(chosen, myIp);
             if (!ok) {
+
                 loginView.displayErrorPopup("Login already used. Choose another one.");
                 return;
             }
 
-            // État local validé
             this.login = chosen;
             this.myIpStr = myIp.getHostAddress();
 
-            // Persistance DB (idéalement: extraire dans une méthode dédiée)
             dbReq.insertUser(myIpStr, login);
 
-            // Transition UI
             loginView.dispose();
-
-            // Démarrage complet
             bootNetworkAndUI(myIp);
 
         } catch (Exception e) {
             loginView.displayErrorPopup("Startup failed: " + e.getMessage());
         }
     }
+
 
     /**
      * Démarre l'infrastructure réseau (TCP/UDP + broadcast JOIN) puis la MainView.
@@ -199,10 +206,9 @@ public class ChatSystemController implements ModelListener {
         startTcpServer();
         startUdpListener();
 
-        // Broadcast JOIN (annonce la présence)
         sender.sendJoin(login, myIp, tcpPort);
 
-        // UI principale + timer refresh
+
         SwingUtilities.invokeLater(() -> {
             initMainView();
             startRefreshTimer();
@@ -290,9 +296,6 @@ public class ChatSystemController implements ModelListener {
      * Ouvre (ou focus) une fenêtre de chat vers l'utilisateur cible.
      * Récupère l'IP via ContactList puis laisse ChatAPI gérer l'ouverture.
      *
-     * Note : vous calculez un convID mais ne l'utilisez pas ici.
-     * Soit vous le passez à ChatAPI, soit vous supprimez cette ligne.
-     *
      * @param target pseudo de l'utilisateur distant.
      */
     private void openChat(String target) {
@@ -304,10 +307,7 @@ public class ChatSystemController implements ModelListener {
             }
 
             String targetIpStr = targetIP.getHostAddress();
-
-            // si nécessaire pour pré-créer l'historique
             dbReq.getOrCreateConversation(myIpStr, targetIpStr);
-
             chatApi.openChatWith(target);
 
         } catch (Exception e) {
@@ -328,8 +328,26 @@ public class ChatSystemController implements ModelListener {
      */
     private void rename(String newLogin) {
         String wanted = (newLogin == null) ? "" : newLogin.trim();
+
         if (wanted.isEmpty()) {
             if (mainView != null) mainView.displayErrorPopup("Username cannot be empty.");
+            if (mainView != null) mainView.setTextFieldUsername(login);
+            return;
+        }
+
+        if (wanted.length() < 3) {
+            if (mainView != null) mainView.displayErrorPopup("Login is too short. Minimum is 3 characters.");
+            if (mainView != null) mainView.setTextFieldUsername(login);
+            return;
+        }
+        if (wanted.length() > 16) {
+            if (mainView != null) mainView.displayErrorPopup("Login is too long. Maximum is 16 characters.");
+            if (mainView != null) mainView.setTextFieldUsername(login);
+            return;
+        }
+
+        if (wanted.equals(login)) {
+            if (mainView != null) mainView.setTextFieldUsername(login);
             return;
         }
 
@@ -338,29 +356,23 @@ public class ChatSystemController implements ModelListener {
 
             boolean updated = ctrl.update_login(login, wanted, myIp);
             if (!updated) {
-                if (mainView != null) mainView.displayErrorPopup("Login already used.");
+                if (mainView != null) mainView.displayErrorPopup("Login already used. Choose another one.");
                 if (mainView != null) mainView.setTextFieldUsername(login);
                 return;
             }
-
-            // Broadcast + état local
             sender.sendRename(login, wanted);
             login = wanted;
-
-            // Mise à jour ChatAPI (important pour les chats déjà ouverts)
             chatApi.setMyLogin(login);
-
-            // UI
             if (mainView != null) mainView.setTextFieldUsername(login);
-
-            // DB
             String ipStr = myIp.getHostAddress();
             dbReq.updateUserLogin(ipStr, login);
 
         } catch (Exception e) {
             if (mainView != null) mainView.displayErrorPopup("Rename failed: " + e.getMessage());
+            if (mainView != null) mainView.setTextFieldUsername(login);
         }
     }
+
 
     /**
      * Rafraîchit la liste des utilisateurs depuis ContactList vers la MainView.
@@ -375,9 +387,9 @@ public class ChatSystemController implements ModelListener {
 
     /**
      * Nettoie l'état lors de la fermeture de l'application :
-     * - (Optionnel) broadcast LEAVE
+
      * - suppression de l'utilisateur en DB
-     * - arrêt du timer (et idéalement stop réseau si vous avez des méthodes stop())
+     * - arrêt du timer
      * - quitte le programme
      */
     private void shutdownAndDeleteUser() {
@@ -388,7 +400,6 @@ public class ChatSystemController implements ModelListener {
             try {
                 sender.sendLeave(login);
             } catch (Exception ignored) {
-                // volontaire: on ne bloque pas la fermeture sur un broadcast
             }
 
             boolean deleted = dbReq.deleteUser(ipStr);
